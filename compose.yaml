@@ -1,0 +1,20 @@
+services:
+  dogbreeds:
+    build: .
+    image: dogbreeds:local
+    ports:
+      - "${DOGBREEDS_PORT:-8080}:8080"
+    environment:
+      DOGBREEDS_LOG_LEVEL: ${DOGBREEDS_LOG_LEVEL:-INFO}
+    volumes:
+      - dogbreeds-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+volumes:
+  dogbreeds-data:
+    name: dogbreeds-data
