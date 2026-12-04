@@ -30,7 +30,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /** Prepares the images and loads or creates the serialized breed index. */
-final class DatasetStore {
+public final class DatasetStore {
     private static final Logger LOG = Logger.getLogger(DatasetStore.class.getName());
     private static final URI ARCHIVE_URI = URI.create(
             "https://cloud.tsinghua.edu.cn/f/80013ef29c5f42728fc8/?dl=1");
@@ -44,11 +44,11 @@ final class DatasetStore {
     private final Path cacheFile;
     private final URI archiveUri;
 
-    DatasetStore(Path baseDirectory) {
+    public DatasetStore(Path baseDirectory) {
         this(baseDirectory, ARCHIVE_URI);
     }
 
-    DatasetStore(Path baseDirectory, URI archiveUri) {
+    public DatasetStore(Path baseDirectory, URI archiveUri) {
         this.baseDirectory = baseDirectory.toAbsolutePath().normalize();
         this.archiveUri = archiveUri;
         this.imagesDirectory = this.baseDirectory.resolve("images");
@@ -57,7 +57,7 @@ final class DatasetStore {
         this.cacheFile = this.baseDirectory.resolve("TsinghuaDogs.Dataset");
     }
 
-    DogBreedsWrapper load() throws IOException {
+    public DogBreedsWrapper load() throws IOException {
         LOG.info(() -> "Initialisiere Datenverzeichnis: " + baseDirectory);
         Files.createDirectories(baseDirectory);
         Files.createDirectories(imagesDirectory);

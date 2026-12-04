@@ -17,6 +17,6 @@ RUN mkdir -p /data \
 USER 10001:10001
 
 VOLUME ["/data"]
-EXPOSE 8080
+EXPOSE 8080 8081
 
-ENTRYPOINT ["java", "-cp", "/app/classes", "de.tierschutzvereinpangea.dogbreeds.DogBreedsControler", "--data-dir", "/data", "--port", "8080"]
+ENTRYPOINT ["java", "-cp", "/app/classes", "de.tierschutzvereinpangea.dogbreeds.DogBreedsControler", "--data-dir", "/data", "--port", "8080", "--rest-port", "8081"]

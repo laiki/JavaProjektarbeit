@@ -4,6 +4,7 @@ services:
     image: dogbreeds:local
     ports:
       - "${DOGBREEDS_PORT:-8080}:8080"
+      - "${DOGBREEDS_REST_PORT:-8081}:8081"
     environment:
       DOGBREEDS_LOG_LEVEL: ${DOGBREEDS_LOG_LEVEL:-INFO}
     volumes:
