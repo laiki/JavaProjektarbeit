@@ -20,59 +20,56 @@ Dieser Plan begleitet die **eigene Implementierung** von DogBreedsProjectSelfMad
 
 ## 3. Interface definieren
 
-- [ ] Ein Service-Interface als fachlichen Vertrag zwischen Client und Server entwerfen.
-- [ ] Operationen für Rassenliste, Suche, alle Thumbnails einer Rasse, Bilddaten eines angeforderten Thumbnails und ein zufälliges Originalbild festlegen.
-- [ ] Rückgabewerte und Fehlerfälle definieren: unbekannte Rasse, leere Trefferliste, fehlendes Bild und ungültige Anfrage.
-- [ ] Festlegen, welche Informationen der Client benötigt. Bilddateien bleiben auf dem Server; Bilddaten werden bei Bedarf übertragen.
-- [ ] Rassenbezeichnungen so festlegen, dass eine spätere Zuordnung zu den von einer Rassenerkennung vorgeschlagenen Rassen möglich ist.
+- [x] Ein Service-Interface als fachlichen Vertrag zwischen Client und Server entwerfen.
+- [x] Operationen für Rassenliste, alle Thumbnails einer Rasse, Bilddaten eines angeforderten Thumbnails und ein zufälliges Originalbild festlegen.
+- [x] Rückgabewerte und Fehlerfälle definieren: unbekannte Rasse, leere Trefferliste, fehlendes Bild und ungültige Anfrage.
+- [x] Festlegen, welche Informationen der Client benötigt. Bilddateien bleiben auf dem Server; Bilddaten werden bei Bedarf übertragen.
 
 **Ergebnis:** Die Funktionalität ist unabhängig von Socket-Code und GUI durch ein Java-Interface beschrieben.
 
 ## 4. DTOs und Wrapper erstellen
 
-- [ ] Datenübertragungsobjekte (DTOs) für Rassen, Bildinformationen und bei Bedarf Bildinhalt entwerfen.
-- [ ] Serialisierbare Request- und Response-Wrapper mit Operation, Parametern, Ergebnis oder Fehlermeldung definieren.
-- [ ] Die übertragenen Klassen `Serializable` implementieren lassen und ihre Versionierung festlegen.
-- [ ] Client und Server dieselben Definitionen für Interface und Übertragungsobjekte verwenden lassen.
-- [ ] Auch das Format des gespeicherten Rassen- und Bildindex als serialisierbares Objektmodell festlegen.
+- [x] Datenübertragungsobjekte (DTOs) für Rassen, Bildinformationen und bei Bedarf Bildinhalt entwerfen.
+- [x] Serialisierbare Request- und Response-Wrapper mit Operation, Parametern, Ergebnis oder Fehlermeldung definieren.
+- [x] Die übertragenen Klassen `Serializable` implementieren lassen und ihre Versionierung festlegen.
+- [x] Client und Server dieselben Definitionen für Interface und Übertragungsobjekte verwenden lassen.
 
 **Ergebnis:** Beispielanfragen und Antworten lassen sich serialisieren und wieder einlesen.
 
 ## 5. Index und Persistenz implementieren
 
-- [ ] Ein Vorbereitungsprogramm liest die Rassenordner und baut einen Index aus Rassen und Bildpfaden auf. Pfade möglichst relativ zum Datenverzeichnis speichern.
-- [ ] Den Index einmalig in einer Objektdatei ablegen.
-- [ ] Ein DAO-Interface und eine Implementierung für das Laden des Index definieren.
-- [ ] Der Server lädt die Objektdatei beim Start einmal und hält den Index für Abfragen im Speicher.
-- [ ] Fehlende oder beschädigte Indexdateien verständlich melden. Ein regulärer Serverstart soll nicht alle Bildverzeichnisse erneut durchsuchen.
+- [x] Ein Vorbereitungsprogramm liest die Rassenordner und baut einen Index aus Rassen und Bildpfaden auf. Pfade möglichst relativ zum Datenverzeichnis speichern.
+- [x] Den Index einmalig in einer Objektdatei ablegen.
+- [x] Ein DAO-Interface und eine Implementierung für das Laden des Index definieren.
+- [x] Der Server lädt die Objektdatei beim Start einmal und hält den Index für Abfragen im Speicher.
+- [x] Fehlende oder beschädigte Indexdateien verständlich melden. Ein regulärer Serverstart soll nicht alle Bildverzeichnisse erneut durchsuchen.
 
 **Ergebnis:** Rassen und Bildpfade sind nach einem Neustart ohne erneutes Einlesen der Verzeichnisse verfügbar.
 
 ## 6. Geschäftslogik implementieren
 
-- [ ] Den Service auf dem DAO und dem geladenen Index aufbauen.
-- [ ] Rassen sortiert auflisten und eine Suche ohne Beachtung der Groß- und Kleinschreibung umsetzen.
-- [ ] Thumbnails einer Rasse bestimmen und angeforderte Bilddateien erst bei Bedarf lesen.
-- [ ] Für eine gewählte Rasse ein zufälliges Originalbild auswählen.
-- [ ] Die in Schritt 3 vereinbarten Fehlerfälle einheitlich behandeln.
+- [x] Den Service auf dem DAO und dem geladenen Index aufbauen.
+- [x] Thumbnails einer Rasse bestimmen und angeforderte Bilddateien erst bei Bedarf lesen.
+- [x] Für eine gewählte Rasse ein zufälliges Originalbild auswählen.
+- [x] Die in Schritt 3 vereinbarten Fehlerfälle einheitlich behandeln.
 
 **Ergebnis:** Alle Service-Operationen funktionieren zunächst ohne Netzwerk und ohne JavaFX mit dem kleinen Beispieldatensatz.
 
 ## 7. Client/Server-Anwendung mit Sockets erstellen
 
-- [ ] Einen Server starten, der auf einem konfigurierbaren Port Verbindungen annimmt.
-- [ ] Ein Request/Response-Protokoll über Sockets festlegen: Anfrage senden, Operation ausführen, Antwort zurückgeben und Verbindungen sauber schließen.
-- [ ] Serverseitig Requests in Aufrufe der Geschäftslogik übersetzen und Fehler als definierte Antworten übertragen.
-- [ ] Clientseitig eine Implementierung des Service-Interfaces erstellen, die Methodenaufrufe in Socket-Anfragen und Antworten übersetzt.
-- [ ] Mit einem einfachen Konsolenclient Rassenliste, Suche und Bildübertragung über das Netzwerk prüfen.
+- [x] Einen Server starten, der auf einem festgelegten Port Verbindungen annimmt.
+- [x] Ein Request/Response-Protokoll über Sockets festlegen: Anfrage senden, Operation ausführen, Antwort zurückgeben und Verbindungen sauber schließen.
+- [x] Serverseitig Requests in Aufrufe der Geschäftslogik übersetzen und Fehler als definierte Antworten übertragen.
+- [x] Clientseitig eine Implementierung des Service-Interfaces erstellen, die Methodenaufrufe in Socket-Anfragen und Antworten übersetzt.
+- [x] Mit einem einfachen Konsolenclient Rassenliste, Suche und Bildübertragung über das Netzwerk prüfen.
 
 **Ergebnis:** Der Client verwendet das Service-Interface, während Daten und Verarbeitung auf dem Server liegen.
 
 ## 8. Mehrere Verbindungen gleichzeitig verarbeiten
 
-- [ ] Für jede angenommene Clientverbindung einen eigenen Thread starten, der ihre Anfragen verarbeitet.
-- [ ] Die Lebensdauer des Threads und der Verbindung festlegen; Streams und Socket bei Verbindungsende schließen.
-- [ ] Den gemeinsam genutzten Index nur lesend verwenden und prüfen, ob weitere gemeinsam genutzte Zustände geschützt werden müssen.
+- [x] Für jede angenommene Clientverbindung einen eigenen Thread starten, der ihre Anfragen verarbeitet.
+- [x] Die Lebensdauer des Threads und der Verbindung festlegen; Streams und Socket bei Verbindungsende schließen.
+- [x] Den gemeinsam genutzten Index nur lesend verwenden und prüfen, ob weitere gemeinsam genutzte Zustände geschützt werden müssen.
 - [ ] Mehrere gleichzeitige Clients und einen unerwarteten Verbindungsabbruch ausprobieren.
 
 **Ergebnis:** Mehrere Clients können gleichzeitig Anfragen stellen, ohne einander während der Verarbeitung zu blockieren.
