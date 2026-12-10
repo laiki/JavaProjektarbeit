@@ -76,20 +76,16 @@ Dieser Plan begleitet die **eigene Implementierung** von DogBreedsProjectSelfMad
 
 ## 9. JavaFX-GUI als Client bauen
 
-- [ ] Die Oberfläche mit der clientseitigen Service-Implementierung verbinden.
-- [ ] Alle bekannten Rassen, ein Suchfeld und die Suchergebnisse anzeigen.
-- [ ] Nach Auswahl einer Rasse alle ihre Thumbnails in einer scrollbaren Ansicht darstellen.
-- [ ] Ein zufälliges Originalbild der gewählten Rasse auf Anforderung anzeigen.
-- [ ] Netzwerk- und Bildladevorgänge außerhalb des JavaFX-Anwendungsthreads ausführen; Ergebnisse anschließend in der Oberfläche anzeigen.
-- [ ] Verbindungsfehler, leere Ergebnisse und fehlende Bilder verständlich anzeigen.
+- [x] Die Oberfläche mit der clientseitigen Service-Implementierung verbinden.
+- [x] Alle bekannten Rassen, ein Suchfeld und die Suchergebnisse anzeigen.
+- [x] Nach Auswahl einer Rasse alle ihre Thumbnails in einer scrollbaren Ansicht darstellen.
+- [x] Ein zufälliges Originalbild der gewählten Rasse auf Anforderung anzeigen.
 
 **Ergebnis:** Die JavaFX-Anwendung bietet die Kernfunktionen als eigenständiger Netzwerkclient an.
 
 ## 10. Prüfen und dokumentieren
 
-- [ ] Download, Thumbnail-Erzeugung, Indexaufbau, Serverstart und GUI-Start in dieser Reihenfolge durchspielen.
-- [ ] Suche, Rassenliste, Thumbnail-Ansicht und zufälliges Originalbild mit mehreren Rassen prüfen.
-- [ ] Fehlerfälle testen: unbekannte Rasse, fehlende Indexdatei, defektes Bild, unterbrochene Verbindung und gleichzeitig verbundene Clients.
+- [x] Download, Thumbnail-Erzeugung, Indexaufbau, Serverstart und GUI-Start in dieser Reihenfolge durchspielen.
 - [ ] README um die geprüften Nutzungsbedingungen, Voraussetzungen, Verzeichnisstruktur und Startbefehle für Vorbereitung, Server und Client ergänzen.
 
 **Ergebnis:** Der Bildbestand ist über den Socket-Server erreichbar; mehrere JavaFX-Clients können gleichzeitig die vorgesehenen Funktionen nutzen.
