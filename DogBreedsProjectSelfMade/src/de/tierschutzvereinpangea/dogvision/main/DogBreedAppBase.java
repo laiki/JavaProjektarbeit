@@ -5,6 +5,7 @@ import de.tierschutzvereinpangea.dogvision.middletier.DogBreedService;
 import java.io.BufferedReader;
 import java.io.PrintWriter;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -13,7 +14,8 @@ import java.util.stream.Collectors;
 /**
  * Dies ist die Basisklasse der App welche die unterstützten Kommandos die
  * durch Lesen und Schreiben von Streams mit dem Benutzer ausgetauscht werden.
- *
+ * Durch die Verwendung von Streams ist diese Klasse in der Lage neben STDIN und STDOUT
+ * jede andere Stream implementierende Klasse für die Kommunikation zu verwenden und somit auch Socket-Streams
  */
 public class DogBreedAppBase {
     //****** attributs ************/
@@ -54,7 +56,7 @@ public class DogBreedAppBase {
      * für CLI und Client/Server Anwendungen die von dieser Klasse erben zu implementieren.
      *
      * @param service Das ServiceObjekt/Middletier welches die Methoden des Dienstes zur Verfügung stellt
-     * @param in Ein BufferedReader zum lesen der Anfragen eines Benutzers
+     * @param in Ein BufferedReader zum Lesen der Anfragen eines Benutzers
      * @param out Ein PrintWriter Objekt (gekapseltes BufferWriter Objekt) für die Ausgebe der Ergebnisse
      *
      */
@@ -71,8 +73,7 @@ public class DogBreedAppBase {
                 new SupportedCommand(
                         "list breeds"
                         , "listet alle bekannten Rassen auf"
-                        , ignored -> /** Ein Join kann mit einem Set<String> umgehen und bedarf keiner Konvertierung */
-                        out.println(String.join(" ", service.getKnownBreedNames()))),
+                        , ignored -> out.println(String.join(";", service.getKnownBreedNames()))),
                 new SupportedCommand("dataset base"
                         , "liefert Verzeichnis der Hunderassenbilder"
                         , ignored -> out.println(service.getDatasetBasePath())),
@@ -104,6 +105,16 @@ public class DogBreedAppBase {
                                 .map(Path::toAbsolutePath)
                                 .map(Path::toString)
                                 .collect(Collectors.joining(System.lineSeparator())))),
+                new SupportedCommand("image"
+                        , "liefert Rohdaten des Java Image object"
+                        , breed -> {
+                    /** liest die Rohdaten des Bildes als byte[] ein
+                     *  konvertiert sie in einen base64 kodierten String und versendet ihn
+                     */
+                                byte[] data = service.getRawImage(Path.of(breed));
+                                out.println(Base64.getEncoder().encodeToString(data));
+                        }
+                ),
                 new SupportedCommand("exit"
                         , "beendet die App"
                         , ignored -> running = false) /** beendet die loop der Application durch setzten des Flags der Basisklasse*/

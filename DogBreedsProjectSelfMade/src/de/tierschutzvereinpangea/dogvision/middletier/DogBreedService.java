@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.Set;
 
 /**
- * Middletier Implementierung des Seervices.
+ * Middletier Implementierung des Services.
  * Eine Wrapperschicht die Verwendet wird um die Kommandos zu bearbeiten,
  * indem über eine Implementierung des DogBreedDao-Interface die eigentliche
  * Implementierung der zugrundeliegenden Funktionalität aufgerufen wird.

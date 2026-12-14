@@ -22,6 +22,14 @@ public class DogBreedAppSocketServerMain extends DogBreedAppBase {
         super(service, in, out);
     }
 
+    /**
+     * Applincation main. Liefert dem über einen Socket verbundenen Client die angeforderten Daten.
+     * Um Antworten abzuschließen wird das END_RESPONSE Zeichen verschickt, dass der Client kennen muss.
+     * Der Server arbeitet Anfrage <i>eines Clients<i/> sequentiell ab und ist während der Bearbeitung der Anfrage blockiert.
+     * @param args Aktuell wird nur die Datei-IO DAO-Implementierung unterstützt, daher sind die argumente darauf beschränkt
+     *             nur einen Pfad zum Wurzelverzeichnis des Datensatzes zu unterstützen.     *
+     * @throws DogBreedException
+     */
     public static void main(String[] args) throws DogBreedException {
         DogBreedService service = new DogBreedService(DogBreedDaoImplFactory.createDogBreedDao(args));
         try (ServerSocket listener = new ServerSocket(12345)) {
@@ -40,7 +48,7 @@ public class DogBreedAppSocketServerMain extends DogBreedAppBase {
                     cli.printHelpMessage();
                     Scanner scanner = new Scanner(reader);
 
-                    while (cli.running) { /** solaange as Kommando exit niicht gesendet wird, bleibt die Schleife aktiv */
+                    while (cli.running) { /** solange as Kommando exit nicht gesendet wird, bleibt die Schleife aktiv */
                         writer.println("\nWähle ein Kommando: ");
                         writer.println(END_RESPONSE);
                         writer.println();

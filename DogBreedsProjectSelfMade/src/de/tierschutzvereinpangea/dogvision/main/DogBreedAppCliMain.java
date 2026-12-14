@@ -8,7 +8,7 @@ import java.io.PrintWriter;
 import java.util.Scanner;
 
 /**
- * Dies ist die Implementierung der Kommadozeilenversion der App.
+ * Dies ist die Implementierung der Kommandozeilenversion der App.
  * Die Klasse erbt von DogBreedAppBase um die unterstützten Kommandos nicht selbst implementieren zu müssen.
  * Die Eingabe der Kommandos findet durch den Scanner aus System.in statt. Ausgaben sind standard System.out Methoden.
  */
@@ -21,6 +21,13 @@ public class DogBreedAppCliMain extends DogBreedAppBase {
                 );
     }
 
+    /**
+     * Application main.
+     * In einer endlosschleife werden von der Kommandozeile Kommandos angenommen und ausgewertet.
+     * Das Ergebnis wird in der Kommandozeile ausgegeben.
+     *
+     * @param args Verzeichnis zum Datensatz
+     */
     public static void main(String[] args) {
         DogBreedService service = new DogBreedService(DogBreedDaoImplFactory.createDogBreedDao(args));
         DogBreedAppCliMain cli = new DogBreedAppCliMain(service);

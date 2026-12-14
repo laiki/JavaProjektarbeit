@@ -8,6 +8,10 @@ import de.tierschutzvereinpangea.dogvision.middletier.DogBreedService;
 import java.nio.file.Path;
 import java.util.Set;
 
+/**
+ * Testklasse für initial Tests.
+ * Sie Verwendet einen Subset des eigentlichen Datensatzes, der in ein eigenes Verzeichnis manuell kopiert wurde.
+ */
 public class DogBreedCLI {
     public static void main(String[] args) {
         String[] dev_args = {

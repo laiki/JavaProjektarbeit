@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Die Socket-Server Implementierung des Client/Server Prinzips.
+ * Die Multithreaded-Socket-Server Implementierung des Client/Server Prinzips.
  * Durch Ableitung von der Basisklasse teilt sich der Server die
  * gleiche Logik wie die einfacher CLI Version der Applikation.
  */
@@ -28,7 +28,17 @@ public class DogBreedAppSocketServerMultithreadedMain extends DogBreedAppBase {
     public DogBreedAppSocketServerMultithreadedMain(DogBreedService service, BufferedReader in, PrintWriter out) {
         super(service, in, out);
     }
-
+    /**
+     * Applincation main. Liefert dem über einen Socket verbundenen Client die angeforderten Daten.
+     * Um Antworten abzuschließen wird das END_RESPONSE Zeichen verschickt, dass der Client kennen muss.
+     * Der Server arbeitet Multithreaded und spawned einen Thread pro Verbindung,
+     * was es ermöglicht parallel unterscchiedliche Clients mit der Bearbeitung von Anfragen zu bedienen.
+     * Anfragen von Clients werden in ihrem Thread sequentiell abgearbeitet.
+     * Ein Client muss wie im Single-Threaded-Server die Antwort einer Anfrage abwarten bevor eine neue Anfrage gesendet wird.
+     * @param args Aktuell wird nur die Datei-IO DAO-Implementierung unterstützt, daher sind die argumente darauf beschränkt
+     *             nur einen Pfad zum Wurzelverzeichnis des Datensatzes zu unterstützen.
+     * @throws DogBreedException
+     */
     public static void main(String[] args) throws DogBreedException {
         List<SocketClientHandler> handlers = new ArrayList<>();
         DogBreedService service = new DogBreedService(DogBreedDaoImplFactory.createDogBreedDao(args));
@@ -48,6 +58,7 @@ public class DogBreedAppSocketServerMultithreadedMain extends DogBreedAppBase {
                     // wenn hier try-with-ressources verwendet werden würde in welchem der socket initialisiert werden würde,
                     // würde beim schließen der geschweiften Klammer auch der Socket geschlossen werden
                     // und der handler würde in eine Exception laufen
+                    //
                     Socket connection = listener.accept();
                     SocketClientHandler handler = new SocketClientHandler(connection, service);
                     handlers.add(handler);

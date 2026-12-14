@@ -9,6 +9,10 @@ import java.nio.file.Path;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+/**
+ * Diese Klasse repräsentiert eine Hunderasse.
+ * Sie liefert getter-Methoden der Attribute sowie toString und Vergleichs-Methoden.
+ */
 public class DogBreed implements Serializable {
 
     private String breed;
@@ -62,6 +66,21 @@ public class DogBreed implements Serializable {
                 ", image type=" + breedReferenceType.name() +
                 ", file path=" + getFullFilePath().toString() +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        DogBreed dogBreed = (DogBreed) o;
+        return Objects.equals(getBreed(), dogBreed.getBreed())
+                && Objects.equals(getDatasetRoot(), dogBreed.getDatasetRoot())
+                && Objects.equals(getRelativeImagePath(), dogBreed.getRelativeImagePath())
+                && getBreedReferenceType() == dogBreed.getBreedReferenceType();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getBreed(), getDatasetRoot(), getRelativeImagePath(), getBreedReferenceType());
     }
 }
 

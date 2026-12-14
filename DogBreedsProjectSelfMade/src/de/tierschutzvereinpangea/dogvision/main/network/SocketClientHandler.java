@@ -9,17 +9,32 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
+/**
+ * Diese Klasse iimplemetiert die Threads diie ein Server spawned um die Anfragen der Clients zu beantworten.
+ */
 public class SocketClientHandler extends Thread{
     public static final String END_RESPONSE = "\u001E"; /** markiert das Ende einer Nachrichtenübertragung und ist das nicht druckbares Zeichen (Record Separator) */
 
     private Socket connection;
     private DogBreedService service;
 
+    /**
+     * Der Konstruktor erhält die Socketparameter der Verbindung, um die geöffnete Socket-Verbindung
+     * weiter zu nutzen und die angeforderten Daten zu übertragen.
+     * @param connection
+     * @param service
+     */
     public SocketClientHandler(Socket connection, DogBreedService service){
         this.connection = connection;
         this.service    = service;
     }
 
+    /**
+     * Jeder Thread erzeugt eine Instanz der Klasse DogBreedBase, der Basisklasse der Cli und Server Klassen,
+     * welche die verfügbaren Kommandos einer Anfrage implementiert.
+     * Die run-Methode liest über die Socketverbindung die vom Client gesendeten Anfragen und beantwortet diese
+     * durch Schreiben über die gleiche Socketverbindung.
+     */
     @Override
     public void run(){
         System.out.println("connection established from: " + connection.getRemoteSocketAddress());

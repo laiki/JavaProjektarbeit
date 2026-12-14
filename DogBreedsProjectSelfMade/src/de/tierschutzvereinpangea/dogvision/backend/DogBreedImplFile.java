@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 
 /**
  * <pre>
- *     Implementierung der zugrundeliegenden DogBreeDao Interfaces.
+ *     Implementierung des zugrundeliegenden DogBreeDao Interfaces.
  *     Das Objekt abstrahiert den Zugriff auf die zugrundeliegende Dateisystemstruktur.
  *     Es scanned bei initialisierung die Verzeichnisstruktur des angegebenen Wurzelverzeichnisses des Datensatzes und
  *     speichert die Daten in für die Wiederverwendung beim nächsten Start.
@@ -27,8 +27,6 @@ import java.util.stream.Stream;
  *     Die Pfade zu den gefundenen Bildern, werden in einer Datei durch das Serializable Interface gespeichert,
  *     sodass folgende Starts der Applikation auf das Parsen des Dateisystems verzichten können und die Daten aus der
  *     Persistenz gelesen werden.
- *
- *
  * </pre>
  */
 
@@ -47,6 +45,19 @@ public class DogBreedImplFile implements DogBreedDao  {
 
     // ************************ private methods *************************************/
 
+    /**
+     * <pre>
+     *     Die Initialisierung der Klasse prüft ob die Persistenz-Datei die ein abbild der Informationen im Dateisystem
+     *     beinhaltet vorhanden ist.
+     *     Da die Bilder sich nicht verändern benötigt die App nur die Information, die in der Persistenz vorhanden ist
+     *     und speichert sie in dem Serializable Wrapper der eine HashMap enthalt und für Lieferung der Informationen an
+     *     Clients vollständig ausreicht und aus dem RAM gelesen wird, was die verarbeitung extrem beschleunigt.
+     *     Wenn vorhanden wird sie geladen verwendet.
+     *     Fehlt die Persistenzdatei durchsucht diese Methode die unterverzeichnisse "low-resolution" und "thumbnails",
+     *     füllt die HasMap mit den gefundenen Daten und persistiert die Informationen für zukünftige Läufe.
+     * </pre>
+     * @throws DogBreedException Im fehlerfalle wird eine Exception geworfen
+     */
     private void init() throws DogBreedException {
         this.data = null;
         if(PERSISTENCE.exists()){
@@ -74,8 +85,8 @@ public class DogBreedImplFile implements DogBreedDao  {
                             files
                                     .filter(Files::isRegularFile)
                                     .filter(path -> {
-                                        String fileName = path.getFileName().toString().toLowerCase(Locale.ROOT); /** Locale.ROOT is language independent */
-                                        return fileName.endsWith(".jpg")
+                                        String fileName = path.getFileName().toString().toLowerCase(Locale.ROOT); // * Locale.ROOT is language independent */
+                                        return fileName.endsWith(".jpg")  // es werden nur Bildedateien is die DAten aufgenommen
                                                 || fileName.endsWith(".jpeg")
                                                 || fileName.endsWith(".png")
                                                 || fileName.endsWith(".gif")
@@ -108,7 +119,7 @@ public class DogBreedImplFile implements DogBreedDao  {
                     throw new DogBreedException(excpt.getMessage());
                 }
             }
-            persist(); /** perisitiert alle gefundenen Informationen für den nächsten Lauf */
+            persist(); /** persistiert alle gefundenen Informationen für den nächsten Lauf */
         }
     }
 
@@ -130,6 +141,9 @@ public class DogBreedImplFile implements DogBreedDao  {
         }
     }
 
+    /**
+     * Diese Funktion Misst die Laufzeit einer übergebenen Methode und gibt sie aus STDOUT aus.
+     */
     private void measureRuntime(String name, Runnable method){
         long start = System.nanoTime();
         try{
@@ -140,6 +154,13 @@ public class DogBreedImplFile implements DogBreedDao  {
         }
     }
     // ************************ public methods *************************************/
+
+    /**
+     * Konstruktor der Klasse
+     * @param datasetRootDir Verzeichnis des Datensatzes in welchem in den Verzeichnissen
+     *                       "low-resolution" und "thumbnails" nach Bildern gesucht wird.
+     * @throws DogBreedException
+     */
     public DogBreedImplFile(Path datasetRootDir) throws DogBreedException {
         if ( null == datasetRootDir ){
             throw new DogBreedException("Dataset root folder cannot be null");
@@ -148,21 +169,36 @@ public class DogBreedImplFile implements DogBreedDao  {
         this.measureRuntime("DogBreedImplFile.init", this::init);
     }
 
+    /**
+     * Liefert die bekannten Hunderassennamen des Datensatzes.
+     * @return Set<String> mit Bezeichnern der Rassen
+     */
     @Override
     public Set<String> getKnownBreedNames() {
         return data.breedImageReferences.keySet();
     }
 
+    /**
+     * @return Pfad zum "low-resolution"-Verzeichnis des Datensatzes
+     */
     @Override
     public Path getDatasetBasePath() {
         return datasetRootDir.resolve("low-resolution");
     }
 
+    /**
+     * @return Pfad zum "thumbnails"-Verzeichnis des Datensatzes
+     */
     @Override
     public Path getThumbBasePath() {
         return datasetRootDir.resolve("thumbnail");
     }
 
+    /**
+     * Liefert den Pfad zum "low-resolution"-Verzeichnis der gewählten Hunderasse
+     * @param breed Hunderassenname deren Bilderverzeichnis zu liefern ist
+     * @return Pfad zum "low-resolution"-Verzeichnis der Hunderasse
+     */
     @Override
     public Path getBreedFolder(String breed) {
         Set<DogBreed> breedSet = data.breedImageReferences.get(breed);
@@ -173,6 +209,11 @@ public class DogBreedImplFile implements DogBreedDao  {
         return any.getFullFilePath().getParent();
     }
 
+    /**
+     * Liefert den Pfad zum Verzeichnis der thunbnails der gewählten Hunderasse
+     * @param breed Hunderassenname deren Bilderverzeichnis zu liefern ist
+     * @return Pfad zum "thumbnails"-Verzeichnis der Hunderasse
+     */
     @Override
     public Path getBreedThumbFolder(String breed) {
         Set<DogBreed> breedSet = data.breedImageReferences.get(breed);
@@ -183,6 +224,11 @@ public class DogBreedImplFile implements DogBreedDao  {
         return any.getFullFilePath().getParent();
     }
 
+    /**
+     * Liefert ein zufällig gewähltes Objekt aus dem "low-resolution"-Bildbestand einer Hunderasse.
+     * @param breed Hunderassenname zudem das "Hauptbild" geliefert werden soll
+     * @return ein DogBreed Objekt der Hunderasse
+     */
     @Override
     public DogBreed getPrimaryBreed(String breed) {
         DogBreed returnValue = null;
@@ -199,6 +245,11 @@ public class DogBreedImplFile implements DogBreedDao  {
 
     }
 
+    /**
+     * Liefert Bildepfade zu Bidern im "low-resolution" Verzeichnis einer Hunderasse
+     * @param breed Hunderasse deren Bilder man erhalten möchte
+     * @return Set<Path> mit Pfaden zu Bilddateien einer Hunderasse
+     */
     @Override
     public Set<Path> getAllImages(String breed) {
         Predicate<DogBreed> criteria =
@@ -209,6 +260,11 @@ public class DogBreedImplFile implements DogBreedDao  {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * Liefert Pfade der zur Rasse gehörenden Thumbnails
+     * @param breed Hunderasse deren Bilder man erhalten möchte
+     * @return Set<Path> mit Pfaden zu Thumbnails einer Hunderasse
+     */
     @Override
     public Set<Path> getAllThumbs(String breed) {
         Predicate<DogBreed> criteria =
@@ -219,6 +275,11 @@ public class DogBreedImplFile implements DogBreedDao  {
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * Liefert die rohen Bilddaten base64 encoded
+     * @param breedImage Dateipfad einer Bilddatei zu zu lesen ist
+     * @return
+     */
     @Override
     public byte[] getRawImage(Path breedImage) {
         try{

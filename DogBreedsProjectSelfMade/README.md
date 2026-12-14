@@ -1,50 +1,136 @@
 # DogBreedsProjectSelfMade
 
-Dieses Projekt entsteht als eigene Projektarbeit im Rahmen einer Java-Schulung. Ziel ist es, die erlernten Java-Konzepte selbstständig in einer Anwendung umzusetzen: einem Browser für Verzeichnisse mit Bildern verschiedener Hunderassen.
+Diese Java-Projektarbeit stellt Bilder verschiedener Hunderassen über einen Socket-Server bereit. Ein Konsolenclient und eine separate JavaFX-Anwendung können Rassen abrufen und Bilder einer ausgewählten Rasse anzeigen. Langfristig soll ein Bilddienst dieser Art die Rassenerkennung in [UnShelterd](https://unsheltered.tierschutzvereinpangea.de/) ergänzen. Die Socket-Kommunikation ist Teil der Projektarbeit; eine REST-API ist derzeit nicht implementiert.
 
-Langfristig soll eine Rassenerkennung in [UnShelterd](https://unsheltered.tierschutzvereinpangea.de/) integriert werden. Nach einer Erkennung sollen Benutzer Bilder der vorgeschlagenen Rassen ansehen können. Dieses Projekt erarbeitet den dafür benötigten Bilddienst als Lern- und Architekturgrundlage. Die spätere Integration wird voraussichtlich eine REST-API auf Basis eines modernen Frameworks erhalten; die hier geplante Socket-Kommunikation ist Teil der Java-Projektarbeit.
+Die Entwicklungsschritte sind im [Implementierungsplan](Implementierungsplan.md) festgehalten.
 
-**Projektstatus:** Die Anwendung ist noch in Planung und wird schrittweise implementiert. Die vorgesehenen Arbeitsschritte stehen im [Implementierungsplan](Implementierungsplan.md).
+## Voraussetzungen
 
-## Bildmaterial
+- JDK 21 mit `java` und `javac` im `PATH`.
+- Für die JavaFX-Anwendung: Maven und eine Internetverbindung zum erstmaligen Laden der Abhängigkeiten. Das Maven-Projekt verwendet JavaFX Controls 21.0.12 und das JavaFX-Maven-Plugin 0.0.8.
+- Einen lokalen Bilddatensatz mit den unten beschriebenen Verzeichnissen und bereits erzeugten Thumbnails. Die Bilddateien sind nicht im Repository enthalten.
+- Server und Clients verbinden sich in der aktuellen Konfiguration über `localhost:12345`. Im voreingestellten Pfadmodus der GUI müssen Server und GUI außerdem auf dieselben Bilddateien zugreifen können.
 
-Die Hunderassenbilder stammen aus dem [Tsinghua Dogs Dataset](https://cg.cs.tsinghua.edu.cn/ThuDogs/) der Tsinghua University. Der Datensatz wurde auch zum Trainieren von Modellen zur Erkennung von Hunderassen verwendet; ein Beispiel ist das Modell [Dog-O-Matic](https://huggingface.co/10cdizzle/dog-o-matic), dessen Modellkarte Tsinghua Dogs als Trainingsdatensatz nennt.
-
-Die Bilder sind ein externer Datensatz und keine selbst erstellten Projektinhalte. Die Nutzungsbedingungen für die vorgesehene Verwendung und eine mögliche Weitergabe der Bilddateien sind noch zu prüfen. Originalbilder und erzeugte Thumbnails sollen nicht im Quellcode-Repository liegen.
-
-## Idee und Funktionen
-
-Die Originalbilder liegen in Verzeichnissen, die nach Hunderassen geordnet sind. Zur Erzeugung der verkleinerten Vorschaubilder wurde das Stapelverarbeitungs-Werkzeug von XnView verwendet. Die Thumbnails werden unter `thumbnails/` in einer Verzeichnisstruktur analog zu den Originalbildern abgelegt. So kann die Anwendung für die Übersicht kleine Bilder verwenden und Originale erst bei Bedarf laden.
-
-Die geplante JavaFX-Oberfläche ermöglicht es,
-
-- alle bekannten Hunderassen aufzulisten und nach einem Namen zu suchen,
-- die Thumbnails einer ausgewählten Rasse anzusehen,
-- ein zufällig ausgewähltes Originalbild dieser Rasse anzuzeigen.
-
-## Aufbau
-
-Die Anwendung ist in drei Bereiche aufgeteilt. Die Trennung orientiert sich am DAO-Entwurfsmuster (*Data Access Object*):
-
-1. **Persistenz:** Der Bildbestand wird einmalig aus den Verzeichnissen eingelesen. Ein Index mit Rassen und Bildpfaden wird in einer Objektdatei gespeichert und beim Start der Anwendung geladen. Eine relationale Datenbank ist für den als unveränderlich angenommenen Bildbestand nicht erforderlich. Der Index enthält Pfade und Metadaten, nicht die Bilddateien selbst.
-2. **Geschäftslogik / Mittelschicht:** Ein definiertes Java-Interface beschreibt Dienste zum Auflisten und Suchen von Rassen sowie zum Abrufen von Thumbnail- und Originalbilddaten. Ein Socket-Server macht diese Dienste mit serialisierbaren Anfrage- und Antwortobjekten über das Netzwerk verfügbar. Jede Clientverbindung wird in einem eigenen Thread verarbeitet. Die Implementierung nutzt den geladenen Index und liest Bilddateien bei Bedarf.
-3. **Frontend:** Eine eigenständige JavaFX-Clientanwendung verwendet eine netzwerkfähige Implementierung des Service-Interfaces, um Suche, Rassenliste und Bildansichten darzustellen.
-
-Die Objektdatei vermeidet beim regulären Start ein erneutes Durchlaufen aller Bildverzeichnisse und erlaubt damit einen schnellen Zugriff auf die gespeicherten Dateipfade. Wenn sich der Bildbestand später ändert, müssen Thumbnails und Index erneut erzeugt werden.
-
-## Vorgesehene Datenstruktur
-
-Die konkreten Verzeichnisnamen hängen vom Bilddatensatz ab. Das Prinzip sieht so aus:
+## Projektstruktur
 
 ```text
-daten/
-├── bilder/
-│   └── <rasse>/
-│       └── <bilddatei>
-├── thumbnails/
-│   └── <rasse>/
-│       └── <bilddatei>
-└── rassen-index.dat
+Projektarbeit/
+├── DogBreedsProjectSelfMade/
+│   ├── src/de/tierschutzvereinpangea/dogvision/
+│   │   ├── backend/       # DAO und Dateisystem-Index
+│   │   ├── dto/           # Bildreferenz für den Index
+│   │   ├── middletier/    # Service-Schicht
+│   │   └── main/          # Konsolenanwendung und Socket-Server/-Client
+│   ├── persistence/       # beim ersten Start erzeugter Index (ignoriert)
+│   ├── out/               # kompilierte Klassen (ignoriert)
+│   └── README.md
+└── DogBreedGUI/
+    ├── pom.xml            # Maven-Konfiguration für JavaFX
+    └── src/main/java/de/tierschutzvereinpangea/dogvision/gui/
 ```
 
-Die endgültige Projektstruktur, Startanleitung und technischen Voraussetzungen werden ergänzt, sobald die Implementierung feststeht.
+Der Server und die Konsolenprogramme werden direkt mit `javac` kompiliert. Die JavaFX-Anwendung ist ein eigenes Maven-Projekt.
+
+## Bilddaten vorbereiten
+
+Der Pfad, den der Server beim Start erhält, muss auf das **Wurzelverzeichnis des Datensatzes** zeigen. Darunter erwartet die Datei-DAO-Implementierung die Verzeichnisse `low-resolution` und `thumbnails`:
+
+```text
+<datensatz>/
+├── low-resolution/
+│   └── 206-n000051-Saluki/
+│       └── n114866.jpg
+└── thumbnails/
+    └── 206-n000051-Saluki/
+        └── n114866_thumb.jpg
+```
+
+Die Thumbnails wurden mit der Stapelverarbeitung von XnView erstellt. Dazu die Bilder aus `low-resolution/` als Eingabe wählen und unter **Verarbeitungen** die Aktion **Größe ändern** aktivieren. Verwendet wurden diese Einstellungen:
+
+- **Voreinstellungen:** Benutzerdefiniert; **Modus:** Anpassen.
+- **Zielgröße:** Breite 160 Pixel, Höhe 120 Pixel; **Seitenverhältnis beibehalten** und **Ausrichtung berücksichtigen (Breite/Höhe tauschen)** aktiviert.
+- **Größe ändern:** Immer; **Neuberechnen:** Lanczos; **Gammakorrektur verwenden** deaktiviert.
+
+![XnView-Einstellungen für die Skalierung auf 160 × 120 Pixel](doc/pictures/XnView-Skalierung-160x120.png)
+
+Die Ausgabe unter `thumbnails/` muss die Rassenordner aus `low-resolution/` übernehmen und `_thumb` im Dateinamen enthalten. Der Code erkennt Bilddateien mit den Endungen `.jpg`, `.jpeg`, `.png`, `.gif` und `.webp`; eine Datei gilt als Thumbnail, wenn ihr Name `_thumb` enthält. Der Rassenname wird aus dem letzten, durch `-` abgetrennten Teil des Ordnernamens gebildet. Bei einer anderen Benennung muss die Einleselogik angepasst werden.
+
+Beim ersten Start durchsucht der Server beide Verzeichnisse und schreibt den serialisierten Pfadindex nach `persistence/DogBreeds.data`, **relativ zum aktuellen Arbeitsverzeichnis**. Bei späteren Starts wird diese Datei geladen. Deshalb den Server für die folgenden Befehle aus `DogBreedsProjectSelfMade` starten und den Datensatzpfad als absoluten Pfad angeben. Nach einer Änderung oder einem Umzug des Bildbestands `persistence/DogBreeds.data` löschen, damit der Index beim nächsten Start neu aufgebaut wird.
+
+Die Bilder stammen aus dem [Tsinghua Dogs Dataset](https://cg.cs.tsinghua.edu.cn/ThuDogs/) der Tsinghua University. Als Beispiel für ein damit trainiertes Erkennungsmodell nennt die Modellkarte von [Dog-O-Matic](https://huggingface.co/10cdizzle/dog-o-matic) diesen Datensatz. Die Bilder sind externe Daten und keine selbst erstellten Projektinhalte. Die [Veröffentlichung zum Datensatz](https://cg.cs.tsinghua.edu.cn/people/~mtj/publications/THUDogs-CVM2020.pdf) beschreibt ihn als für akademische Zwecke verfügbar. Die offizielle Downloadseite nennt keine ausdrückliche Lizenz für eine Weitergabe oder öffentliche Bereitstellung der Bilddateien. Mehrere Anfragen zur Weitergabe blieben bislang unbeantwortet; eine ausdrückliche Freigabe liegt nicht vor. Die Rechte müssen vor einer Veröffentlichung von Originalbildern oder Thumbnails geklärt werden. Bilddateien und Index gehören nicht in das Quellcode-Repository.
+
+## Starten (PowerShell)
+
+Die Befehle beginnen im Verzeichnis `Projektarbeit`. In einem ersten Terminal den Server kompilieren und starten:
+
+```powershell
+cd .\DogBreedsProjectSelfMade
+$sources = (Get-ChildItem .\src -Recurse -Filter *.java).FullName
+New-Item -ItemType Directory -Force .\out | Out-Null
+javac --release 21 -d .\out $sources
+java -cp .\out de.tierschutzvereinpangea.dogvision.main.network.DogBreedAppSocketServerMultithreadedMain "C:\Pfad\zum\Datensatz"
+```
+
+`C:\Pfad\zum\Datensatz` durch den absoluten Pfad zum Datensatz-Wurzelverzeichnis ersetzen. Der Server lauscht auf Port `12345` und bleibt bis zum Beenden mit `Strg+C` aktiv. Pro Clientverbindung startet er einen eigenen Thread.
+
+In einem zweiten Terminal die JavaFX-Anwendung starten:
+
+```powershell
+cd .\DogBreedGUI
+mvn javafx:run
+```
+
+Im Fenster auf **connect** klicken, dann eine Rasse in der Auswahlliste wählen. Das Hauptbild wird zufällig ausgewählt; die Thumbnails erscheinen in der Galerie. Mit **Previous** und **Next** lassen sich Seiten mit jeweils bis zu zehn Thumbnails wechseln. Der untere Bereich zeigt gesendete Kommandos und Antworten.
+
+Alternativ kann der Konsolenclient in einem zweiten Terminal gestartet werden. Dazu die oben gezeigten `javac`-Befehle einmal ausführen und anschließend:
+
+```powershell
+cd .\DogBreedsProjectSelfMade
+java -cp .\out de.tierschutzvereinpangea.dogvision.main.network.DogBreedAppSocketCliClient
+```
+
+Mit `help` werden die verfügbaren Kommandos angezeigt, mit `list breeds` die Rassen. Beispielsweise liefert `primary Saluki` eine zufällige Bildreferenz und `thumbs Saluki` die Thumbnail-Pfade. `exit` beendet die jeweilige Clientverbindung. Für einen Betrieb ohne Socket-Server kann stattdessen `de.tierschutzvereinpangea.dogvision.main.DogBreedAppCliMain` mit dem Datensatzpfad als Argument gestartet werden.
+
+```powershell
+cd .\DogBreedsProjectSelfMade
+java -cp .\out de.tierschutzvereinpangea.dogvision.main.DogBreedAppCliMain "C:\Pfad\zum\Datensatz"
+```
+
+## Technischer Aufbau und Bildübertragung
+
+```mermaid
+flowchart TB
+    subgraph Client["JavaFX-Client"]
+        GUI["Oberfläche und Controller"]
+        SocketClient["DogBreedClientSocketThread"]
+        GUI --> SocketClient
+    end
+
+    subgraph Server["Socket-Server"]
+        Listener["ServerSocket: Port 12345"]
+        Handler["SocketClientHandler: ein Thread pro Verbindung"]
+        Commands["DogBreedAppBase: Kommandos"]
+        Service["DogBreedService: Geschäftslogik"]
+        DAO["DogBreedDao / DogBreedImplFile"]
+        Listener --> Handler --> Commands --> Service --> DAO
+    end
+
+    Index[("persistence/DogBreeds.data")]
+    Images[("low-resolution / thumbnails")]
+
+    SocketClient <-->|"UTF-8-Text über TCP"| Handler
+    DAO <-->|"Index laden oder erzeugen"| Index
+    DAO <-->|"Pfade erfassen; Bilddateien bei Bedarf lesen"| Images
+    Images -.->|"Pfadmodus: direkter Dateizugriff"| GUI
+```
+
+- **Persistenz und DAO:** `DogBreedImplFile` implementiert `DogBreedDao`. Beim ersten Start erfasst es die Bildpfade und schreibt den Index in `DogBreeds.data`; bei späteren Starts lädt es ihn. Die Bilddateien selbst bleiben im Datensatz und werden bei Bedarf gelesen.
+- **Geschäftslogik:** `DogBreedService` stellt Rassenliste, Bildpfade, ein zufällig ausgewähltes Hauptbild und Bilddaten über das DAO bereit.
+- **Socket-Server:** Der Server nimmt Verbindungen auf Port `12345` an und startet für jede Verbindung einen `SocketClientHandler`. `DogBreedAppBase` wertet die Textkommandos aus. Über TCP werden UTF-8-Textzeilen ausgetauscht; `U+001E` markiert das Ende einer Serverantwort.
+- **JavaFX-Client:** Die Oberfläche sendet Kommandos über `DogBreedClientSocketThread` und zeigt die Antworten an. Die gestrichelte Verbindung im Schaubild gilt nur für den voreingestellten Pfadmodus.
+
+Die serialisierten `DogBreed`-Objekte dienen dem lokalen Index, nicht als Netzwerkprotokoll.
+
+Die GUI hat in [`DogBreedMainController.java`](../DogBreedGUI/src/main/java/de/tierschutzvereinpangea/dogvision/gui/DogBreedMainController.java) die Konstante `LOAD_IMAGES_BY_PATH`. Bei `true` (Voreinstellung) lädt sie das Hauptbild und die Thumbnails über die vom Server gelieferten Dateipfade; dafür müssen die Dateien auch aus Sicht der GUI unter diesen Pfaden erreichbar sein. Bei `false` fordert sie die Bilddaten mit `image <dateipfad>` beim Server an. Dieser liest die Datei und sendet ihre Rohdaten als Base64-kodierte Textantwort; die GUI dekodiert sie und zeigt das Bild an. Die Umstellung erfordert eine Änderung der Konstante und eine erneute Kompilierung des JavaFX-Projekts. Im aktuellen `true`-Modus fordert die GUI für die erste Thumbnail-Seite zusätzlich Bilddaten über den Socket an.
+
+Eine Sucheingabe für Rassen ist in der aktuellen Oberfläche nicht vorhanden; die Rasse wird über die Auswahlliste gewählt.

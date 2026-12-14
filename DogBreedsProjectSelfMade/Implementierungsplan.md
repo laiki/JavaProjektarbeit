@@ -70,7 +70,7 @@ Dieser Plan begleitet die **eigene Implementierung** von DogBreedsProjectSelfMad
 - [x] Für jede angenommene Clientverbindung einen eigenen Thread starten, der ihre Anfragen verarbeitet.
 - [x] Die Lebensdauer des Threads und der Verbindung festlegen; Streams und Socket bei Verbindungsende schließen.
 - [x] Den gemeinsam genutzten Index nur lesend verwenden und prüfen, ob weitere gemeinsam genutzte Zustände geschützt werden müssen.
-- [ ] Mehrere gleichzeitige Clients und einen unerwarteten Verbindungsabbruch ausprobieren.
+- [x] Mehrere gleichzeitige Clients und einen unerwarteten Verbindungsabbruch ausprobieren.
 
 **Ergebnis:** Mehrere Clients können gleichzeitig Anfragen stellen, ohne einander während der Verarbeitung zu blockieren.
 
@@ -86,18 +86,20 @@ Dieser Plan begleitet die **eigene Implementierung** von DogBreedsProjectSelfMad
 ## 10. Prüfen und dokumentieren
 
 - [x] Download, Thumbnail-Erzeugung, Indexaufbau, Serverstart und GUI-Start in dieser Reihenfolge durchspielen.
-- [ ] README um die geprüften Nutzungsbedingungen, Voraussetzungen, Verzeichnisstruktur und Startbefehle für Vorbereitung, Server und Client ergänzen.
+- [x] README um den Stand der Rechteanfragen, Voraussetzungen, Verzeichnisstruktur, XnView-Einstellungen und Startbefehle für Server und Client ergänzen.
+
+**Bildrechte:** Mehrere Anfragen zur Weitergabe blieben bislang unbeantwortet. Eine ausdrückliche Freigabe ist nicht dokumentiert; die Weitergabe von Originalbildern und Thumbnails bleibt ungeklärt.
 
 **Ergebnis:** Der Bildbestand ist über den Socket-Server erreichbar; mehrere JavaFX-Clients können gleichzeitig die vorgesehenen Funktionen nutzen.
 
 ## 11. Präsentation vorbereiten
 
-- [ ] Ziel und Ausgangsdaten des Projekts vorstellen: [Tsinghua Dogs](https://cg.cs.tsinghua.edu.cn/ThuDogs/) als Bildquelle und [Dog-O-Matic](https://huggingface.co/10cdizzle/dog-o-matic) als Beispiel für ein damit trainiertes Erkennungsmodell.
-- [ ] Architektur mit Persistenz/DAO, Geschäftslogik, Socket-Server und JavaFX-Client als Schaubild erklären.
-- [ ] Vorbereitung der Bilder, Objektdatei, serialisierbare DTOs und Anfrage-Antwort-Ablauf erläutern.
-- [ ] Multithreading anhand mehrerer Clientverbindungen erklären.
-- [ ] Die Anwendung vorführen: Rassenliste, Suche, Thumbnails und zufälliges Originalbild.
+- [x] Ziel und Ausgangsdaten des Projekts vorstellen: [Tsinghua Dogs](https://cg.cs.tsinghua.edu.cn/ThuDogs/) als Bildquelle und [Dog-O-Matic](https://huggingface.co/10cdizzle/dog-o-matic) als Beispiel für ein damit trainiertes Erkennungsmodell.
+- [x] Architektur mit Persistenz/DAO, Geschäftslogik, Socket-Server und JavaFX-Client als Schaubild erklären.
+- [x] Vorbereitung der Bilder, serialisierten Pfadindex und Anfrage-Antwort-Ablauf mit Textkommandos erläutern.
+- [x] Multithreading anhand mehrerer Clientverbindungen erklären.
+- [ ] Die Anwendung vorführen: Rassenliste, Rasse auswählen, Thumbnails und zufälliges Hauptbild.
 - [ ] Wichtige Lernerfahrungen, Schwierigkeiten und mögliche Erweiterungen zusammenfassen; die Vorführung vorher testen.
-- [ ] Den geplanten Einsatz als Bilddienst für [UnShelterd](https://unsheltered.tierschutzvereinpangea.de/) und die mögliche spätere Bereitstellung über eine REST-API erläutern.
+- [ ] Den geplanten Einsatz als Bilddienst für [UnShelterd](https://unsheltered.tierschutzvereinpangea.de/) erläutern.
 
 **Fertig, wenn:** Die Anwendung funktioniert und lässt sich mit einer nachvollziehbaren Präsentation und einer kurzen Live-Demonstration erklären.
