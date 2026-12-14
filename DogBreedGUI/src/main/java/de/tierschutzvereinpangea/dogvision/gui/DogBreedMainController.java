@@ -3,17 +3,19 @@ package de.tierschutzvereinpangea.dogvision.gui;
 import javafx.application.Platform;
 import javafx.beans.Observable;
 import javafx.beans.value.ObservableValue;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 
+import java.io.ByteArrayInputStream;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.regex.Matcher;
@@ -25,17 +27,24 @@ import java.util.regex.Pattern;
  * Hier werden die Objektinstanzen mit Attributen und Verhalten versehen.
  */
 public class DogBreedMainController implements ConnectionEvents {
+    private static final boolean LOAD_IMAGES_BY_PATH = true;
     private DogBreedMainView view;
     private DogBreedClientSocketThread worker;
     private final static String LIST_BREEDS = "list breeds";
     private final static String PRIMARY = "primary";
     private final static String THUMBS = "thumbs";
+    private final static String IMAGE = "image";
 
     private String lastCommandSend = "";
     private String lastSelectedPrimaryInfo;
     private List<String> lastSelectedThumbPaths = new ArrayList<>();
     private static final int PAGE_SIZE = 10;
+    private static final int MAX_RESPONSE_LOG_CHARS = 20_000;
     private int page = 0;
+    private final ObservableList<String> allBreeds = FXCollections.observableArrayList();
+    private final FilteredList<String> visibleBreeds = new FilteredList<>(allBreeds);
+
+    private static final String REGEX_DOGBREED_PATH = "^DogBreed\\s*\\{.*file path=(.+)\\s*[,|\\}]$";
 
     public DogBreedMainController(DogBreedMainView view) {
         this.view = view;
@@ -59,10 +68,23 @@ public class DogBreedMainController implements ConnectionEvents {
     }
 
     private void registerBreedSelectorHandler() {
+        view.getBreedSelector().setItems(visibleBreeds);
+        view.getBreedSearchField().textProperty().addListener(this::onBreedSearchChanged);
         view.getBreedSelector()
                 .getSelectionModel()
                 .selectedItemProperty()
                 .addListener(this::onBreedSelected);
+    }
+
+    private void onBreedSearchChanged(
+            ObservableValue<? extends String> observable,
+            String oldText,
+            String newText
+    ) {
+        String query = newText.strip().toLowerCase(Locale.ROOT);
+        visibleBreeds.setPredicate(query.isEmpty()
+                ? null
+                : breed -> breed.toLowerCase(Locale.ROOT).contains(query));
     }
 
     private void onBreedSelected(
@@ -109,7 +131,7 @@ public class DogBreedMainController implements ConnectionEvents {
         String cmd = cmds[0]; // erster String ist immer das Kommando selbs, nachfolgende Strings sind Parameter
 
         switch (cmd) {
-            case LIST_BREEDS -> view.getBreedSelector().getItems().clear();
+            case LIST_BREEDS -> allBreeds.clear();
         }
 
         String commandToBeSend = String.join(" ", cmds);  // alle Parameterstrings Leerzeichen-separiert aneinandergehängt für den Versandt
@@ -153,44 +175,106 @@ public class DogBreedMainController implements ConnectionEvents {
         });
     }
 
+
+
     @Override
-    public void responseReceived(String response) {
+    public void responseReceived(String response, String command) {
         Platform.runLater(() -> {
-            view.getResponses().appendText(response);
-            view.getResponses().appendText("\n");
-            switch (lastCommandSend) {
-                case LIST_BREEDS -> updateComboBox(response);
-                case PRIMARY -> {
-                    lastSelectedPrimaryInfo = response;
-                    lastSelectedThumbPaths.clear();
-                    page = 0;
-                    view.getThumbnailPane().getChildren().clear();
-                    String selectedBreed = view.getBreedSelector().getSelectionModel().getSelectedItem();
-                    if (null != selectedBreed && 0 < selectedBreed.length()) {
-                        sendCommand(THUMBS, selectedBreed);
-                    }
+            appendResponseLog(response, command);
+            if ( command.startsWith(LIST_BREEDS)){
+                updateComboBox(response);
+            }else if( command.startsWith(PRIMARY) ){
+                lastSelectedPrimaryInfo = response;
+                lastSelectedThumbPaths.clear();
+                page = 0;
+                view.getThumbnailPane().getChildren().clear();
+                String selectedBreed = view.getBreedSelector().getSelectionModel().getSelectedItem();
+                if (null != selectedBreed && 0 < selectedBreed.length()) {
+                    sendCommand(THUMBS, selectedBreed);
+                }
+                if(LOAD_IMAGES_BY_PATH) {
                     drawPrimary(response);
+                }else{
+                    requestPrimaryImage(response);
                 }
-                case THUMBS -> {
-                    lastSelectedThumbPaths.add(response);
-                    if (page == 0 && lastSelectedThumbPaths.size() <= PAGE_SIZE) {
-                        insertThumb(response);
+
+            }else if( command.startsWith(THUMBS)){
+                lastSelectedThumbPaths.add(response);
+                if (page == 0 && lastSelectedThumbPaths.size() <= PAGE_SIZE) {
+                    if(LOAD_IMAGES_BY_PATH) {
+                        insertThumbByPath(response);
+                    } else {
+                        requestThumbImage(response);
                     }
                 }
-                default -> view.getResponses().appendText("not handled\n");
+            }else if( command.startsWith(IMAGE) ){
+                drawRawImage(response, command);
+            }
+            else{
+                view.getResponses().appendText("not handled\n");
             }
         });
+
     }
 
+    private void appendResponseLog(String response, String command) {
+        String line;
+        if (command.startsWith(IMAGE)) {
+            line = "[Bilddaten: " + response.length() + " Zeichen]";
+        } else if (response.length() > 2_000) {
+            line = response.substring(0, 2_000) + " ... [" + response.length() + " Zeichen]";
+        } else {
+            line = response;
+        }
+
+        TextArea log = view.getResponses();
+        int overflow = log.getLength() + line.length() + 1 - MAX_RESPONSE_LOG_CHARS;
+        if (overflow > 0) {
+            log.deleteText(0, Math.min(overflow, log.getLength()));
+        }
+        log.appendText(line + "\n");
+    }
+
+    private void requestThumbImage(String thumbPath) {
+        sendCommand( IMAGE, thumbPath );
+    }
+
+    private void drawRawImage(String base64Encoded, String command) {
+        boolean isPrimary = !command.contains("_thumb");
+        byte[] data = Base64.getDecoder().decode(base64Encoded);
+        Image image = new Image(new ByteArrayInputStream(data));
+        if (isPrimary){
+            view.getMainImageView().setImage(image);
+        }else{
+
+            ImageView imageView = new ImageView(image);
+            imageView.setFitWidth(110);
+            imageView.setFitHeight(90);
+            imageView.setPreserveRatio(true);
+            view.getThumbnailPane().getChildren().add(imageView);
+        }
+    }
+
+
     /**
-     * Die Antwort vom Server ist ein String mit allen bekannten Hunderassen, die durch ein leerzeichen getrennt werden
-     * zu Ändern, ein anderes Trennzeichen verwenden, um Leerzeichen in Rassennamen zu ermöglichen
-     *
-     * @param str alle im Datensatz bekannten Hunderassen getrennt durch Separator (" ")
+     * Parst den Pfad aus dem DobBreed repräsentierenden String und fordert die Rohwdaten des Bildes an.
+     * @param response String Repräsentation eines DogBreed Objektes
      */
-    private void updateComboBox(String str) {
-        for (String element : str.split("\s")) {  // split by whitespace character
-            view.getBreedSelector().getItems().add(element);
+    private void requestPrimaryImage(String primaryDogBreedAsString) {
+        Pattern patter = Pattern.compile(REGEX_DOGBREED_PATH);
+        Matcher matcher = patter.matcher(primaryDogBreedAsString);
+        if (matcher.find()) {
+           String localPath = matcher.group(1);
+           sendCommand(IMAGE, localPath);
+        }
+    }
+
+    /** Die Antwort von "list breeds" enthält durch Semikolon getrennte Rassennamen. */
+    private void updateComboBox(String response) {
+        if (!response.isBlank()) {
+            for (String breed : response.split(";")) {
+                allBreeds.add(breed.strip());
+            }
         }
     }
 
@@ -202,9 +286,9 @@ public class DogBreedMainController implements ConnectionEvents {
         // allerdings haben wir einen DogBreed repräsentierenden String den wir erst einmal mit RegEx den Pfad entlocken müssen
         // so sieht z.B. ein entsprechender String aus        DogBreed{breed='Saluki', image type=ORIGINAL_IMAGE, file path=C:\Users\alfa\Desktop\BreedImages\_dev\low-resolution\206-n000051-Saluki\n114866.jpg}
         // leider kennnt Java keine Raw-String wie Python so dass man eine Menge escapen muss
-        String regex = "^DogBreed\\s*\\{.*file path=(.+)\\s*[,|\\}]$";
+        //String regex = "^DogBreed\\s*\\{.*file path=(.+)\\s*[,|\\}]$";
 
-        Pattern patter = Pattern.compile(regex);
+        Pattern patter = Pattern.compile(REGEX_DOGBREED_PATH);
         Matcher matcher = patter.matcher(primaryDogBreedAsString);
         if (matcher.find()) {
             Path localPath = Path.of(matcher.group(1));
@@ -213,8 +297,7 @@ public class DogBreedMainController implements ConnectionEvents {
         }
     }
 
-    private void insertThumb(String thumbPathAsString) {
-//        if (10 >= lastSelectedThumbPaths.size()) {
+    private void insertThumbByPath(String thumbPathAsString) {
             // füge weiteres thumbnail hinzu
             Path localPath = Path.of(thumbPathAsString);
             Image thumb = new Image(localPath.toUri().toString());
@@ -224,8 +307,6 @@ public class DogBreedMainController implements ConnectionEvents {
             imageView.setPreserveRatio(true);
 
             view.getThumbnailPane().getChildren().add(imageView);
-//        }
-
     }
 
     private void showThumbPage() {
@@ -235,7 +316,11 @@ public class DogBreedMainController implements ConnectionEvents {
         int to = Math.min(from + PAGE_SIZE, lastSelectedThumbPaths.size());
 
         for (int i = from; i < to; i++) {
-            insertThumb(lastSelectedThumbPaths.get(i)); // erzeugt nur das ImageView
+            if(LOAD_IMAGES_BY_PATH) {
+            insertThumbByPath(lastSelectedThumbPaths.get(i)); // erzeugt nur das ImageView
+            }else {
+                requestThumbImage(lastSelectedThumbPaths.get(i));
+            }
         }
     }
 
@@ -253,3 +338,32 @@ public class DogBreedMainController implements ConnectionEvents {
         }
     }
 }
+
+//    @Override
+//    public void responseReceived(String response) {
+//        Platform.runLater(() -> {
+//            view.getResponses().appendText(response);
+//            view.getResponses().appendText("\n");
+//            switch (lastCommandSend) {
+//                case LIST_BREEDS -> updateComboBox(response);
+//                case PRIMARY -> {
+//                    lastSelectedPrimaryInfo = response;
+//                    lastSelectedThumbPaths.clear();
+//                    page = 0;
+//                    view.getThumbnailPane().getChildren().clear();
+//                    String selectedBreed = view.getBreedSelector().getSelectionModel().getSelectedItem();
+//                    if (null != selectedBreed && 0 < selectedBreed.length()) {
+//                        sendCommand(THUMBS, selectedBreed);
+//                    }
+//                    drawPrimary(response);
+//                }
+//                case THUMBS -> {
+//                    lastSelectedThumbPaths.add(response);
+//                    if (page == 0 && lastSelectedThumbPaths.size() <= PAGE_SIZE) {
+//                        insertThumbByPath(response);
+//                    }
+//                }
+//                default -> view.getResponses().appendText("not handled\n");
+//            }
+//        });
+//    }

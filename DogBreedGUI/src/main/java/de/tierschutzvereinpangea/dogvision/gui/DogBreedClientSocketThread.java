@@ -45,7 +45,7 @@ public class DogBreedClientSocketThread extends Thread{
                     String line;
                     while( (line = reader.readLine()) != null && !line.equals(END_RESPONSE) ){
                         if( !line.startsWith("Wähle ein Kommando:") && 0 < line.length()) {
-                            connectionEventListener.responseReceived(line);
+                            connectionEventListener.responseReceived(line, cmd);
                         }
                     }
                 }

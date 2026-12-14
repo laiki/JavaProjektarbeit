@@ -20,6 +20,6 @@ public class DogBreedGUI extends Application{
     }
 
     public static void main(String[] args) {
-        launch();
+        launch(DogBreedGUI.class);
     }
 }

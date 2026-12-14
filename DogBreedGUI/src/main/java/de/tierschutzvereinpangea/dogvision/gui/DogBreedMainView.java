@@ -33,6 +33,7 @@ public class DogBreedMainView {
     private double dragStartX;
     private double dragStartWidth;
     private ComboBox<String> breedSelector = new ComboBox<>();
+    private final TextField breedSearchField = new TextField();
     // center
     private final ImageView mainImageView = new ImageView();
     private final TilePane thumbnailPane = new TilePane();
@@ -60,6 +61,10 @@ public class DogBreedMainView {
 
     public Button getPreviousButton() {
         return previousButton;
+    }
+
+    public TextField getBreedSearchField() {
+        return breedSearchField;
     }
 
     //********** Methods ****************/
@@ -103,14 +108,19 @@ public class DogBreedMainView {
         root.setTop(topBar);
     }
     private void createLeft(){
-        VBox content = new VBox(breedSelector);
+        Region spacer = new Region();
+        VBox content = new VBox(8, breedSelector, spacer, breedSearchField);
         content.setPadding(new Insets(8));
         content.setMinWidth(0);
         content.setMaxWidth(Double.MAX_VALUE);
         content.setFillWidth(true);
+        VBox.setVgrow(spacer, Priority.ALWAYS);
         breedSelector.setMinHeight(20);
         breedSelector.setMinWidth(0);
         breedSelector.setMaxWidth(Double.MAX_VALUE);
+        breedSearchField.setPromptText("Rasse suchen");
+        breedSearchField.setMinWidth(0);
+        breedSearchField.setMaxWidth(Double.MAX_VALUE);
 
         Region grip = new Region();
         grip.setMinWidth(8);
