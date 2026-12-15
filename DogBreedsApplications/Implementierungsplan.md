@@ -1,6 +1,6 @@
 # Implementierungsplan
 
-Dieser Plan begleitet die **eigene Implementierung** von DogBreedsProjectSelfMade. Die Schritte führen vom Bilddatensatz über Persistenz und Socket-Kommunikation zur JavaFX-Clientanwendung. Zu jedem Schritt gehört ein überprüfbares Ergebnis.
+Dieser Plan begleitet die **eigene Implementierung** von DogBreedsApplications. Die Schritte führen vom Bilddatensatz über Persistenz und Socket-Kommunikation zur JavaFX-Clientanwendung. Zu jedem Schritt gehört ein überprüfbares Ergebnis.
 
 ## 1. Bilddaten herunterladen
 
