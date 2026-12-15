@@ -23,11 +23,11 @@ public class DogBreedAppSocketServerMain extends DogBreedAppBase {
     }
 
     /**
-     * Applincation main. Liefert dem über einen Socket verbundenen Client die angeforderten Daten.
+     * Application main. Liefert dem über einen Socket verbundenen Client die angeforderten Daten.
      * Um Antworten abzuschließen wird das END_RESPONSE Zeichen verschickt, dass der Client kennen muss.
      * Der Server arbeitet Anfrage <i>eines Clients<i/> sequentiell ab und ist während der Bearbeitung der Anfrage blockiert.
      * @param args Aktuell wird nur die Datei-IO DAO-Implementierung unterstützt, daher sind die argumente darauf beschränkt
-     *             nur einen Pfad zum Wurzelverzeichnis des Datensatzes zu unterstützen.     *
+     *             nur einen Pfad zum Wurzelverzeichnis des Datensatzes zu unterstützen.
      * @throws DogBreedException
      */
     public static void main(String[] args) throws DogBreedException {

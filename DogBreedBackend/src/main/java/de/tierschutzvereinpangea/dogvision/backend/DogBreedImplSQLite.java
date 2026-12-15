@@ -65,8 +65,8 @@ public class DogBreedImplSQLite implements DogBreedDao {
                 VALUES(?,?,?);
                 """;
     private static final String SELECT_BREED_NAMES = "SELECT name FROM dog_breed";
-    private static final String SELECT_PICTURES_ROOT = "SELECT pictures_root WHERE name = ?";
-    private static final String SELECT_THUMBNAILS_ROOT = "SELECT thumbnails_root WHERE name = ?";
+    private static final String SELECT_PICTURES_ROOT = "SELECT pictures_root FROM dog_breed WHERE name = ?";
+    private static final String SELECT_THUMBNAILS_ROOT = "SELECT thumbnails_root FROM dog_breed WHERE name = ?";
     private static final String SELECT_RANDOM_DOG_IMAGE = """
             SELECT * FROM dog_image WHERE breed = ? and is_thumb = 0
             ORDER BY RANDOM()
@@ -113,6 +113,7 @@ public class DogBreedImplSQLite implements DogBreedDao {
                 this.conn = DriverManager.getConnection(this.url);
                 createDB();
                 fillDB();
+                System.out.println(url + " erzeugt und befüllt.");
             } catch (SQLException except) {
                 throw new DogBreedException("SQL Exception " + except.getMessage());
             }

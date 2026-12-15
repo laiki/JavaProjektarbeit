@@ -16,6 +16,10 @@ public class DogBreedService {
 
     private DogBreedDao breedInterface;
 
+    /**
+     * Konstruktor
+     * @param breedInterface Insstanz einer DogBreedDoa implementierenden Klasse an die die Aufrufe der Interfacefunktionen weiitergeleitet werden
+     */
     public DogBreedService(DogBreedDao breedInterface) {
         this.breedInterface = breedInterface;
     }

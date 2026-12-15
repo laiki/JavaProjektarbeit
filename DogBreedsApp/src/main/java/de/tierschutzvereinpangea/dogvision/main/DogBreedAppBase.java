@@ -117,7 +117,13 @@ public class DogBreedAppBase {
                 ),
                 new SupportedCommand("exit"
                         , "beendet die App"
-                        , ignored -> running = false) /** beendet die loop der Application durch setzten des Flags der Basisklasse*/
+                        , ignored -> running = false), /** beendet die loop der Application durch setzten des Flags der Basisklasse*/
+                new SupportedCommand("ping"
+                        , "liefert ein pong als LLebenszeichen"
+                        , ignored -> {
+                                out.println("pong");
+                                out.flush();
+                })
         );
         this.running = true;
     }

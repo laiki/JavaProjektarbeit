@@ -29,10 +29,10 @@ public class DogBreedAppSocketServerMultithreadedMain extends DogBreedAppBase {
         super(service, in, out);
     }
     /**
-     * Applincation main. Liefert dem über einen Socket verbundenen Client die angeforderten Daten.
+     * Application main. Liefert dem über einen Socket verbundenen Client die angeforderten Daten.
      * Um Antworten abzuschließen wird das END_RESPONSE Zeichen verschickt, dass der Client kennen muss.
      * Der Server arbeitet Multithreaded und spawned einen Thread pro Verbindung,
-     * was es ermöglicht parallel unterscchiedliche Clients mit der Bearbeitung von Anfragen zu bedienen.
+     * was es ermöglicht parallel unterschiedliche Clients mit der Bearbeitung von Anfragen zu bedienen.
      * Anfragen von Clients werden in ihrem Thread sequentiell abgearbeitet.
      * Ein Client muss wie im Single-Threaded-Server die Antwort einer Anfrage abwarten bevor eine neue Anfrage gesendet wird.
      * @param args Aktuell wird nur die Datei-IO DAO-Implementierung unterstützt, daher sind die argumente darauf beschränkt

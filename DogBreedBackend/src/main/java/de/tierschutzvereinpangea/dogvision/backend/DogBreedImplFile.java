@@ -61,15 +61,15 @@ public class DogBreedImplFile implements DogBreedDao  {
         if(PERSISTENCE.exists()){
             try (ObjectInputStream reader = new ObjectInputStream(new FileInputStream(PERSISTENCE))) {
                 this.data = (DogBreedsWrapper) reader.readObject();
-                System.out.println("Persistenz eingelesen");
+                System.out.println("Persistenz eingelesen aus: " + PERSISTENCE.getAbsolutePath().toString());
             } catch(InvalidClassException except){
                 boolean deleted = PERSISTENCE.delete();
                 String deleteMessage = (deleted) ? "File has been deleted." : "Unable to delete file.";
-                System.err.println(PERSISTENCE + " was incompatible. " + deleteMessage);
+                System.err.println(PERSISTENCE.getAbsolutePath().toString() + " was incompatible. " + deleteMessage);
             } catch (IOException | ClassNotFoundException exception) {
                 System.err.println(exception.getMessage());
                 System.err.println(Arrays.toString(exception.getStackTrace()));
-                throw new DogBreedException(PERSISTENCE + " incompatible. Delete it and restart App");
+                throw new DogBreedException(PERSISTENCE.getAbsolutePath().toString() + " incompatible. Delete it and restart App");
             }
         }
 
@@ -134,6 +134,7 @@ public class DogBreedImplFile implements DogBreedDao  {
         }
         try( ObjectOutputStream writer = new ObjectOutputStream( new FileOutputStream(PERSISTENCE))){
             writer.writeObject(data);
+            System.out.println(PERSISTENCE.getAbsolutePath().toString() + " geschrieben.");
         }catch(IOException except){
             System.err.println(except.getMessage());
         }

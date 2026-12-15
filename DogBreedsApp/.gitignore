@@ -4,6 +4,8 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 .kotlin
+*.db
+*.data
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

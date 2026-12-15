@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 /**
- * Diese Klasse iimplemetiert die Threads diie ein Server spawned um die Anfragen der Clients zu beantworten.
+ * Diese Klasse implemetiert die Threads die ein Server spawned um die Anfragen der Clients zu beantworten.
  */
 public class SocketClientHandler extends Thread{
     public static final String END_RESPONSE = "\u001E"; /** markiert das Ende einer Nachrichtenübertragung und ist das nicht druckbares Zeichen (Record Separator) */

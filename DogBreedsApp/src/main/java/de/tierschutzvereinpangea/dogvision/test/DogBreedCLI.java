@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.util.Set;
 
 /**
- * Testklasse für initial Tests.
+ * Testklasse für initiale Tests.
  * Sie Verwendet einen Subset des eigentlichen Datensatzes, der in ein eigenes Verzeichnis manuell kopiert wurde.
  */
 public class DogBreedCLI {
