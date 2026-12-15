@@ -1,4 +1,5 @@
 target/
+out/
 persistence/
 .idea/
 .git.backup/
