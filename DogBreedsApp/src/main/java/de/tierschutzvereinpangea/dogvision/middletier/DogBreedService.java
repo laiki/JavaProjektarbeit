@@ -1,6 +1,5 @@
 package de.tierschutzvereinpangea.dogvision.middletier;
 
-
 import de.tierschutzvereinpangea.dogvision.backend.DogBreedDao;
 import de.tierschutzvereinpangea.dogvision.dto.DogBreed;
 

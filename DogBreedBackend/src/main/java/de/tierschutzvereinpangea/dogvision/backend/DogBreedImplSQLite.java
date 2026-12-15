@@ -359,9 +359,12 @@ public class DogBreedImplSQLite implements DogBreedDao {
             try( ResultSet result = stmt.executeQuery() ){
                 if(result.next()){
                     Path file_path = Path.of(result.getString("file_path"));
-                    Path relativeFilePath = file_path.relativize(getDatasetBasePath());
+                    Path relativeFilePath = getDatasetBasePath().relativize(file_path);
                     primary = new DogBreed( breed, getDatasetBasePath(), relativeFilePath
                                            , DogBreedReferenceType.ORIGINAL_IMAGE );
+                    System.out.println("a:" + file_path);
+                    System.out.println("b:" + relativeFilePath);
+                    System.out.println("c:" + primary);
                 }
             }
         }catch(SQLException except){
