@@ -30,12 +30,12 @@ public class DogBreedMainController implements ConnectionEvents {
     private static final boolean LOAD_IMAGES_BY_PATH = true;
     private DogBreedMainView view;
     private DogBreedClientSocketThread worker;
-    private final static String LIST_BREEDS = "list breeds";
-    private final static String PRIMARY = "primary";
-    private final static String THUMBS = "thumbs";
-    private final static String IMAGE = "image";
+    private final static String LIST_BREEDS = "list breeds";  // zu sendenenes Kommando um alle Rassen zurück zu erhalten
+    private final static String PRIMARY = "primary"; // Kommando welches zusätzlichen Parameter bedarf um ein DogBreed Objekt als String zurück zu erhalten
+    private final static String THUMBS = "thumbs"; // Kommando mit Parameter (Rassennamen) welches alle Thumbnailpfade zu der Rasse liefert
+    private final static String IMAGE = "image"; // Kommando um base64 encodete Rohdaten des Bildes zu erhalten das im Parameter den Pfad des Bildes hat
 
-    private String lastCommandSend = "";
+//    private String lastCommandSend = "";
     private String lastSelectedPrimaryInfo;
     private List<String> lastSelectedThumbPaths = new ArrayList<>();
     private static final int PAGE_SIZE = 10;
@@ -127,6 +127,14 @@ public class DogBreedMainController implements ConnectionEvents {
         }
     }
 
+    /**
+     * Zur Kommunikation mit dem Socket-Thread dient eine Kommando-Queue.
+     * Abhängig vom Kommanndo ist ein Parameter gefordert oder nicht,
+     * daher wird eine variable Menge von String Parameter verwendet, die alle Leerzeihen getrennt aneinander gereiht
+     * als Komanndo versendet werden.
+     *
+     * @param cmds Liste von String die als ein Kommando vom Socket-Thread an den Server gesendet werden soll
+     */
     private void sendCommand(String... cmds) {
         String cmd = cmds[0]; // erster String ist immer das Kommando selbs, nachfolgende Strings sind Parameter
 
@@ -136,7 +144,7 @@ public class DogBreedMainController implements ConnectionEvents {
 
         String commandToBeSend = String.join(" ", cmds);  // alle Parameterstrings Leerzeichen-separiert aneinandergehängt für den Versandt
         worker.sendCommand(commandToBeSend);
-        lastCommandSend = cmd;
+//        lastCommandSend = cmd;
         view.getRequests().appendText(commandToBeSend);
         view.getRequests().appendText("\n");
     }
@@ -154,6 +162,9 @@ public class DogBreedMainController implements ConnectionEvents {
                 : "-fx-background-color: gray;");
     }
 
+    /**
+     * nachh erfolgtem Verbindungsaufbau ird die Liste der Hunderssen automatisch angefordert.
+     */
     @Override
     public void connectionEstablished() {
         Platform.runLater(() -> {
@@ -167,6 +178,9 @@ public class DogBreedMainController implements ConnectionEvents {
         });
     }
 
+    /**
+     * Bei Verbindugsende wird der Status des Verbindungsbuttons automatisch anngepasst.
+     */
     @Override
     public void connectionEnded() {
         Platform.runLater(() -> {
@@ -176,7 +190,17 @@ public class DogBreedMainController implements ConnectionEvents {
     }
 
 
-
+    /**
+     * Diese Methode wird nach jedem Empfang einer Nachricht aufgerufen umd die Antwort in der GUI zu verarbeiten.
+     * Die Socketverbindung wird in einem eigenen Thread genutzt. Dieser callback bei Empfang von Nachrichten
+     * läuft im Kontext des Socket-Kommunikations-Threads.
+     * Um ihn nicht zu blockieren, werden die Antworten mittels Platform.runLater() für die Bearbeitung aus dem GUI Thread vorgemerkt,
+     * sodass der Socket-Thread schnell wieder zurück zu seiner Kommunikationsaufgabe kommt.
+     * Hier wird aus eine Statte-Machine implementiert, denn wenn das Primary Bild einer Rasse geliefert wurde,
+     * wird automatisch die Liste der Thumbnails zu dieser Rasse angefordert.
+     * @param response Antwort vom Serverprozess
+     * @param command Kommando, dass verwendet wurde, um die Antwort zu erzeugen. So kann die Antwort der richtigen Anfrage zugeordnet werden.
+     */
     @Override
     public void responseReceived(String response, String command) {
         Platform.runLater(() -> {
@@ -217,6 +241,11 @@ public class DogBreedMainController implements ConnectionEvents {
 
     }
 
+    /**
+     * Logausgaben im Bottom Bereich wird hier gefüllt mit max 2000 Zeichen
+     * @param response empfangene Daten
+     * @param command gesendetes Kommando (ohne Parameter)
+     */
     private void appendResponseLog(String response, String command) {
         String line;
         if (command.startsWith(IMAGE)) {
@@ -239,6 +268,12 @@ public class DogBreedMainController implements ConnectionEvents {
         sendCommand( IMAGE, thumbPath );
     }
 
+    /**
+     * Zeichnet das Bild der empfangenen Rohdaten in Abhängigkeit vom command in die Hauptdarstellung oder in die Thumb-View.
+     * Zuvor werden die base64 encodeten Daten decoded.
+     * @param base64Encoded
+     * @param command
+     */
     private void drawRawImage(String base64Encoded, String command) {
         boolean isPrimary = !command.contains("_thumb");
         byte[] data = Base64.getDecoder().decode(base64Encoded);
@@ -278,14 +313,22 @@ public class DogBreedMainController implements ConnectionEvents {
         }
     }
 
+    /**
+     * Primary liefert laut Interface ein DogBreed Objekt zurück.
+     * In der prozessübergreifenden Kommunikation wird das Objekt zu seiner String-Repräsentation.
+     * In diesem String steht der Pfad zu dem Bild, das wir darstellen wollen.
+     * Da kein JSon verwendet wird, für das man fertige Bibliotheken zum Parsen verwenden könnte,
+     * wird der Pfad durch einen regulären Ausdruck aus dem String extrahiert.
+     * @param primaryDogBreedAsString
+     */
     private void drawPrimary(String primaryDogBreedAsString) {
         if (!primaryDogBreedAsString.equals(this.lastSelectedPrimaryInfo)) {
             throw new RuntimeException("missmatch in synchronizing primary DogBreed infomraiton");
         }
         // hier bild laden und in die dafür vorgesehene Fläche zeichnen
         // allerdings haben wir einen DogBreed repräsentierenden String den wir erst einmal mit RegEx den Pfad entlocken müssen
-        // so sieht z.B. ein entsprechender String aus        DogBreed{breed='Saluki', image type=ORIGINAL_IMAGE, file path=C:\Users\alfa\Desktop\BreedImages\_dev\low-resolution\206-n000051-Saluki\n114866.jpg}
-        // leider kennnt Java keine Raw-String wie Python so dass man eine Menge escapen muss
+        // so sieht z.B. ein entsprechender String aus "DogBreed{breed='Saluki', image type=ORIGINAL_IMAGE, file path=C:\Users\alfa\Desktop\BreedImages\_dev\low-resolution\206-n000051-Saluki\n114866.jpg}"
+        // leider kennt Java keine Raw-String wie Python, sodass man eine Menge escapen muss
         //String regex = "^DogBreed\\s*\\{.*file path=(.+)\\s*[,|\\}]$";
 
         Pattern patter = Pattern.compile(REGEX_DOGBREED_PATH);
@@ -298,7 +341,7 @@ public class DogBreedMainController implements ConnectionEvents {
     }
 
     private void insertThumbByPath(String thumbPathAsString) {
-            // füge weiteres thumbnail hinzu
+        // füge weiteres thumbnail hinzu
             Path localPath = Path.of(thumbPathAsString);
             Image thumb = new Image(localPath.toUri().toString());
             ImageView imageView = new ImageView(thumb);
@@ -309,6 +352,12 @@ public class DogBreedMainController implements ConnectionEvents {
             view.getThumbnailPane().getChildren().add(imageView);
     }
 
+    /**
+     * Die Thumbnail Pane soll maximal PAGE_SIZE Thumbnails darstellen.
+     * Da durchaus mehr als die konfigurierte Anzahl vorhenden sein können,
+     * wird eine Art "pagination" verwendet.
+     * Durch die Buttons next / previous werden die nächste bzw. vorherigen x Thumbnails dargestellt.
+     */
     private void showThumbPage() {
         view.getThumbnailPane().getChildren().clear();
 
@@ -339,31 +388,3 @@ public class DogBreedMainController implements ConnectionEvents {
     }
 }
 
-//    @Override
-//    public void responseReceived(String response) {
-//        Platform.runLater(() -> {
-//            view.getResponses().appendText(response);
-//            view.getResponses().appendText("\n");
-//            switch (lastCommandSend) {
-//                case LIST_BREEDS -> updateComboBox(response);
-//                case PRIMARY -> {
-//                    lastSelectedPrimaryInfo = response;
-//                    lastSelectedThumbPaths.clear();
-//                    page = 0;
-//                    view.getThumbnailPane().getChildren().clear();
-//                    String selectedBreed = view.getBreedSelector().getSelectionModel().getSelectedItem();
-//                    if (null != selectedBreed && 0 < selectedBreed.length()) {
-//                        sendCommand(THUMBS, selectedBreed);
-//                    }
-//                    drawPrimary(response);
-//                }
-//                case THUMBS -> {
-//                    lastSelectedThumbPaths.add(response);
-//                    if (page == 0 && lastSelectedThumbPaths.size() <= PAGE_SIZE) {
-//                        insertThumbByPath(response);
-//                    }
-//                }
-//                default -> view.getResponses().appendText("not handled\n");
-//            }
-//        });
-//    }

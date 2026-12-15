@@ -13,7 +13,7 @@ import javafx.scene.layout.*;
 
 /**
  * Diese Klasse erzeugt Instanzen der darzustellenden Widgets und platziert sie.
- * Die Logik / die Funktion der widgets wird von einer Controller Klasse gesteuert die hir nicht bekannt ist.
+ * Die Logik / die Funktion der widgets wird von einer Controller-Klasse gesteuert die hir nicht bekannt ist.
  * Damit die Controller Klasse auf Properties und Aktivitäten der Widgets Zugriff bekommt,
  * werden die veränderbaren Widgets über Getter z.V. gestellt.
  */
@@ -68,6 +68,11 @@ public class DogBreedMainView {
     }
 
     //********** Methods ****************/
+
+    /**
+     * ruft die einzelnen Methoden auf, die die BorderPane füllen.
+     * So werden top, left, center, right und bottom Flächen separat generiert
+     */
     public DogBreedMainView() {
         //top
         createTop();
@@ -87,19 +92,6 @@ public class DogBreedMainView {
     public Parent getRoot(){ return root; }
 
     private void createTop(){
-//        GridPane topBar = new GridPane();
-//        topBar.setPadding(new Insets(8, 20,8, 20));
-//        ColumnConstraints left = new ColumnConstraints(100);
-//        ColumnConstraints middle = new ColumnConstraints();
-//        middle.setHgrow(Priority.ALWAYS);
-//        ColumnConstraints right = new ColumnConstraints(100);
-//        topBar.getColumnConstraints().addAll(left, middle, right);
-//
-//        topBar.add(title, 1, 0);
-//        topBar.add(toggle, 2, 0);
-//        GridPane.setHalignment(title, HPos.CENTER);
-//        GridPane.setHalignment(toggle, HPos.RIGHT);
-//
         StackPane topBar = new StackPane(title, toggle);
         StackPane.setAlignment(title, Pos.CENTER);
         StackPane.setAlignment(toggle, Pos.CENTER_RIGHT);
