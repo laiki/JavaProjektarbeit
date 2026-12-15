@@ -3,7 +3,6 @@ package de.tierschutzvereinpangea.dogvision.backend;
 import de.tierschutzvereinpangea.dogvision.dto.DogBreed;
 
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Set;
 
 /**

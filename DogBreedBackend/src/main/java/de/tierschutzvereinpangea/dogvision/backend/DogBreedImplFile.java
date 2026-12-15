@@ -2,14 +2,12 @@ package de.tierschutzvereinpangea.dogvision.backend;
 
 
 import de.tierschutzvereinpangea.dogvision.DogBreedException;
-import de.tierschutzvereinpangea.dogvision.DogBreedReferencType;
+import de.tierschutzvereinpangea.dogvision.DogBreedReferenceType;
 import de.tierschutzvereinpangea.dogvision.dto.DogBreed;
 
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.sql.SQLOutput;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
@@ -110,10 +108,10 @@ public class DogBreedImplFile implements DogBreedDao  {
                                 breed,
                                 this.datasetRootDir,
                                 this.datasetRootDir.relativize(image),
-                                image.getFileName().toString().contains("_thumb") ? DogBreedReferencType.THUMBNAIL_IMAGE
-                                        : DogBreedReferencType.ORIGINAL_IMAGE
+                                image.getFileName().toString().contains("_thumb") ? DogBreedReferenceType.THUMBNAIL_IMAGE
+                                        : DogBreedReferenceType.ORIGINAL_IMAGE
                         );
-                        breedList.add(breedReference); /** fügt der Liste in der Hashmap das Objekt hinzu */
+                        breedList.add(breedReference); /** fügt dem Set in der Hashmap das Objekt hinzu */
                     });
                 } catch (IOException excpt) {
                     throw new DogBreedException(excpt.getMessage());
@@ -232,7 +230,7 @@ public class DogBreedImplFile implements DogBreedDao  {
     @Override
     public DogBreed getPrimaryBreed(String breed) {
         DogBreed returnValue = null;
-        Predicate<DogBreed> criteria = dogBreed -> dogBreed.getBreedReferenceType() == DogBreedReferencType.ORIGINAL_IMAGE;
+        Predicate<DogBreed> criteria = dogBreed -> dogBreed.getBreedReferenceType() == DogBreedReferenceType.ORIGINAL_IMAGE;
         List<DogBreed> listOfObjects = filterByPredicate(breed, criteria)
                                         .stream()
                                         .collect(Collectors.toList());
@@ -253,7 +251,7 @@ public class DogBreedImplFile implements DogBreedDao  {
     @Override
     public Set<Path> getAllImages(String breed) {
         Predicate<DogBreed> criteria =
-                dogBreed -> dogBreed.getBreedReferenceType() == DogBreedReferencType.ORIGINAL_IMAGE;
+                dogBreed -> dogBreed.getBreedReferenceType() == DogBreedReferenceType.ORIGINAL_IMAGE;
         return filterByPredicate(breed, criteria)
                 .stream()
                 .map( filtered_breed -> filtered_breed.getFullFilePath() )
@@ -268,7 +266,7 @@ public class DogBreedImplFile implements DogBreedDao  {
     @Override
     public Set<Path> getAllThumbs(String breed) {
         Predicate<DogBreed> criteria =
-                dogBreed -> dogBreed.getBreedReferenceType() == DogBreedReferencType.THUMBNAIL_IMAGE;
+                dogBreed -> dogBreed.getBreedReferenceType() == DogBreedReferenceType.THUMBNAIL_IMAGE;
         return filterByPredicate(breed, criteria)
                 .stream()
                 .map( filtered_breed -> filtered_breed.getFullFilePath() )

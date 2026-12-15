@@ -9,7 +9,7 @@ package de.tierschutzvereinpangea.dogvision;
  * Es hat weder eine eigene Logik, noch werden Daten in den ENUMS gespeichert.
  * Es dient lediglich der differenzierung von logischen Bild-Typen.
  */
-public enum DogBreedReferencType {
+public enum DogBreedReferenceType {
     ORIGINAL_IMAGE,
     THUMBNAIL_IMAGE;
 }
