@@ -157,9 +157,8 @@ public class DogBreedMainController implements ConnectionEvents {
      */
     private void updateConnectionToggleAppearance(boolean connected) {
         view.getToggle().setText(connected ? "disconnect" : "connect");
-        view.getToggle().setStyle(connected
-                ? "-fx-background-color: red;"
-                : "-fx-background-color: gray;");
+        view.getToggle().getStyleClass().removeAll("connection-online", "connection-offline");
+        view.getToggle().getStyleClass().add(connected ? "connection-online" : "connection-offline");
     }
 
     /**

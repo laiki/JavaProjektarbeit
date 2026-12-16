@@ -1,6 +1,5 @@
 package de.tierschutzvereinpangea.dogvision.gui;
 
-import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
@@ -26,7 +25,7 @@ public class DogBreedMainView {
         return breedSelector;
     }
 
-    Label title = new Label("Dog Breed lister");
+    Label title = new Label("Dog Breed Explorer");
     ToggleButton toggle = new ToggleButton("placeholder");
     // left
     private HBox leftContainer;
@@ -74,6 +73,7 @@ public class DogBreedMainView {
      * So werden top, left, center, right und bottom Flächen separat generiert
      */
     public DogBreedMainView() {
+        root.getStyleClass().add("app-root");
         //top
         createTop();
         // left
@@ -92,24 +92,44 @@ public class DogBreedMainView {
     public Parent getRoot(){ return root; }
 
     private void createTop(){
-        StackPane topBar = new StackPane(title, toggle);
-        StackPane.setAlignment(title, Pos.CENTER);
+        Label subtitle = new Label("Rassen und Bilder entdecken");
+        title.getStyleClass().add("app-title");
+        subtitle.getStyleClass().add("app-subtitle");
+        toggle.getStyleClass().add("connection-button");
+
+        VBox heading = new VBox(2, title, subtitle);
+        heading.setAlignment(Pos.CENTER);
+
+        StackPane topBar = new StackPane(heading, toggle);
+        topBar.getStyleClass().add("top-bar");
+        topBar.setPrefHeight(78);
         StackPane.setAlignment(toggle, Pos.CENTER_RIGHT);
-        StackPane.setMargin(toggle, new Insets(0, 20, 0, 0));
+        StackPane.setMargin(toggle, new Insets(0, 22, 0, 0));
 
         root.setTop(topBar);
     }
     private void createLeft(){
+        Label sectionTitle = new Label("RASSEN");
+        sectionTitle.getStyleClass().add("eyebrow");
+        Label selectorLabel = new Label("Rasse auswählen");
+        selectorLabel.getStyleClass().add("field-label");
+        Label searchLabel = new Label("SUCHE");
+        searchLabel.getStyleClass().add("eyebrow");
+
         Region spacer = new Region();
-        VBox content = new VBox(8, breedSelector, spacer, breedSearchField);
-        content.setPadding(new Insets(8));
+        VBox searchBox = new VBox(8, searchLabel, breedSearchField);
+        VBox content = new VBox(10, sectionTitle, selectorLabel, breedSelector, spacer, searchBox);
+        content.getStyleClass().add("sidebar-content");
+        content.setPadding(new Insets(20, 16, 18, 16));
         content.setMinWidth(0);
         content.setMaxWidth(Double.MAX_VALUE);
         content.setFillWidth(true);
         VBox.setVgrow(spacer, Priority.ALWAYS);
+        breedSelector.getStyleClass().add("breed-selector");
         breedSelector.setMinHeight(20);
         breedSelector.setMinWidth(0);
         breedSelector.setMaxWidth(Double.MAX_VALUE);
+        breedSearchField.getStyleClass().add("breed-search");
         breedSearchField.setPromptText("Rasse suchen");
         breedSearchField.setMinWidth(0);
         breedSearchField.setMaxWidth(Double.MAX_VALUE);
@@ -119,12 +139,12 @@ public class DogBreedMainView {
         grip.setPrefWidth(8);
         grip.setMaxWidth(8);
         grip.setCursor(Cursor.H_RESIZE);
-        grip.setStyle("-fx-background-color: #999999;");
+        grip.getStyleClass().add("resize-grip-horizontal");
 
         leftContainer = new HBox(content, grip);
-        leftContainer.setPrefWidth(50);
-        leftContainer.setMinWidth(0);
-        leftContainer.setStyle("-fx-border-color: gray; -fx-border-width: 1;");
+        leftContainer.getStyleClass().add("sidebar");
+        leftContainer.setPrefWidth(220);
+        leftContainer.setMinWidth(140);
         HBox.setHgrow(content, Priority.ALWAYS);
 
         grip.setOnMousePressed(this::beginLeftResize);
@@ -133,36 +153,60 @@ public class DogBreedMainView {
         root.setLeft(leftContainer);
     }
     private void createCenter(){
-        StackPane imageArea = new StackPane(mainImageView);
+        Label imagePlaceholder = new Label("Wähle eine Rasse aus, um ein Bild zu sehen");
+        imagePlaceholder.getStyleClass().add("image-placeholder");
+        imagePlaceholder.visibleProperty().bind(mainImageView.imageProperty().isNull());
+        StackPane imageArea = new StackPane(mainImageView, imagePlaceholder);
+        imageArea.getStyleClass().add("image-stage");
 
         mainImageView.setPreserveRatio(true);
+        mainImageView.setSmooth(true);
         mainImageView.fitWidthProperty().bind(imageArea.widthProperty());
         mainImageView.fitHeightProperty().bind(imageArea.heightProperty());
+        imageArea.setMinSize(0, 0);
+        imageArea.setPrefSize(0, 0);
 
         thumbnailPane.setPadding(new Insets(8));
+        thumbnailPane.getStyleClass().add("thumbnail-grid");
         thumbnailPane.setHgap(8);
         thumbnailPane.setVgap(8);
         thumbnailPane.setPrefTileWidth(120);
         thumbnailPane.setPrefTileHeight(90);
 
         ScrollPane gallery = new ScrollPane(thumbnailPane);
+        gallery.getStyleClass().add("thumbnail-scroll");
         gallery.setFitToWidth(true);
-
-        SplitPane center = new SplitPane(imageArea, gallery);
-        center.setOrientation(Orientation.VERTICAL);
-        center.setDividerPositions(0.7);
-
-        imageArea.setMinHeight(0);
         gallery.setMinHeight(0);
+
+        Label galleryTitle = new Label("THUMBNAILS");
+        galleryTitle.getStyleClass().add("eyebrow");
+        VBox gallerySection = new VBox(10, galleryTitle, gallery);
+        gallerySection.getStyleClass().add("gallery-section");
+        gallerySection.setMinHeight(0);
+        VBox.setVgrow(gallery, Priority.ALWAYS);
+
+        SplitPane center = new SplitPane(imageArea, gallerySection);
+        center.getStyleClass().add("center-split");
+        center.setOrientation(Orientation.VERTICAL);
+        center.setDividerPositions(0.65);
+
         root.setCenter(center);
     }
 
     private void createRight() {
+        Label navigationTitle = new Label("GALERIE");
+        navigationTitle.getStyleClass().add("eyebrow");
         VBox navigation = new VBox(8, previousButton, nextButton);
         navigation.setAlignment(Pos.BOTTOM_CENTER);
+        previousButton.getStyleClass().add("navigation-button");
+        nextButton.getStyleClass().addAll("navigation-button", "navigation-button-primary");
+        previousButton.setMaxWidth(Double.MAX_VALUE);
+        nextButton.setMaxWidth(Double.MAX_VALUE);
 
         BorderPane rightPanel = new BorderPane();
-        rightPanel.setPadding(new Insets(8));
+        rightPanel.getStyleClass().add("navigation-panel");
+        rightPanel.setPadding(new Insets(20, 12, 18, 12));
+        rightPanel.setTop(navigationTitle);
         rightPanel.setBottom(navigation);
 
         root.setRight(rightPanel);
@@ -177,38 +221,57 @@ public class DogBreedMainView {
         double maxWidth = root.getWidth() - 50;
 
         leftContainer.setPrefWidth(
-                Math.max(50, Math.min(newWidth, maxWidth))
+                Math.max(140, Math.min(newWidth, maxWidth))
         );
     }
     private void createBottom(){
         requests.setEditable(false);
         requests.setWrapText(true);
+        requests.getStyleClass().add("log-area");
         responses.setEditable(false);
         responses.setWrapText(true);
-        SplitPane horizontal = new SplitPane(new StackPane(requests), new StackPane(responses));
+        responses.getStyleClass().add("log-area");
+
+        Label requestLabel = new Label("ANFRAGEN");
+        requestLabel.getStyleClass().add("eyebrow");
+        VBox requestPanel = new VBox(8, requestLabel, requests);
+        requestPanel.getStyleClass().add("log-panel");
+        VBox.setVgrow(requests, Priority.ALWAYS);
+
+        Label responseLabel = new Label("ANTWORTEN");
+        responseLabel.getStyleClass().add("eyebrow");
+        VBox responsePanel = new VBox(8, responseLabel, responses);
+        responsePanel.getStyleClass().add("log-panel");
+        VBox.setVgrow(responses, Priority.ALWAYS);
+
+        SplitPane horizontal = new SplitPane(requestPanel, responsePanel);
+        horizontal.getStyleClass().add("log-split");
         horizontal.setOrientation(Orientation.HORIZONTAL);
         horizontal.setDividerPositions(0.5);
 
         HBox box = new HBox(horizontal);
+        box.getStyleClass().add("console-content");
         HBox.setHgrow(horizontal, Priority.ALWAYS);
-        box.setPadding(new Insets(8));
-        box.setStyle("-fx-border-color: gray; -fx-border-width: 1;");
+        box.setPadding(new Insets(0, 12, 12, 12));
 
-        SplitPane vertical = new SplitPane(box);
-        vertical.setOrientation(Orientation.VERTICAL);
-        vertical.setDividerPositions(0.7);
+        Label consoleTitle = new Label("KOMMUNIKATION");
+        consoleTitle.getStyleClass().add("eyebrow");
+        HBox consoleHeader = new HBox(consoleTitle);
+        consoleHeader.getStyleClass().add("console-header");
+        consoleHeader.setPadding(new Insets(12, 16, 8, 16));
 
         Region grip = new Region();
         grip.setMinHeight(8);
         grip.setPrefHeight(8);
         grip.setMaxHeight(8);
         grip.setCursor(Cursor.V_RESIZE);
-        grip.setStyle("-fx-background-color: #999999;");
+        grip.getStyleClass().add("resize-grip-vertical");
 
-        bottomContainer = new VBox(grip, vertical);
-        bottomContainer.setPrefHeight(0);
-        VBox.setVgrow(vertical, Priority.ALWAYS);
-        vertical.setMaxHeight(Double.MAX_VALUE);
+        bottomContainer = new VBox(grip, consoleHeader, box);
+        bottomContainer.getStyleClass().add("console-panel");
+        bottomContainer.setPrefHeight(220);
+        VBox.setVgrow(box, Priority.ALWAYS);
+        box.setMaxHeight(Double.MAX_VALUE);
 
         grip.setOnMousePressed(this::beginBottomResize);
         grip.setOnMouseDragged(this::resizeBottom);
@@ -217,7 +280,6 @@ public class DogBreedMainView {
         responses.setMinHeight(0);
         horizontal.setMinHeight(0);
         box.setMinHeight(0);
-        vertical.setMinHeight(0);
         root.setBottom(bottomContainer);
     }
     private void beginBottomResize(MouseEvent event) {

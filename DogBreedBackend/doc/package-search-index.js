@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"Alle Packages","u":"allpackages-index.html"},{"l":"de.tierschutzvereinpangea.dogvision"},{"l":"de.tierschutzvereinpangea.dogvision.backend"},{"l":"de.tierschutzvereinpangea.dogvision.dto"}];updateSearchResults();
