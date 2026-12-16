@@ -11,9 +11,11 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 
 
 import java.io.ByteArrayInputStream;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.BlockingQueue;
@@ -35,8 +37,6 @@ public class DogBreedMainController implements ConnectionEvents {
     private final static String THUMBS = "thumbs"; // Kommando mit Parameter (Rassennamen) welches alle Thumbnailpfade zu der Rasse liefert
     private final static String IMAGE = "image"; // Kommando um base64 encodete Rohdaten des Bildes zu erhalten das im Parameter den Pfad des Bildes hat
 
-//    private String lastCommandSend = "";
-    private String lastSelectedPrimaryInfo;
     private List<String> lastSelectedThumbPaths = new ArrayList<>();
     private static final int PAGE_SIZE = 10;
     private static final int MAX_RESPONSE_LOG_CHARS = 20_000;
@@ -143,26 +143,36 @@ public class DogBreedMainController implements ConnectionEvents {
         }
 
         String commandToBeSend = String.join(" ", cmds);  // alle Parameterstrings Leerzeichen-separiert aneinandergehängt für den Versandt
-        worker.sendCommand(commandToBeSend);
-//        lastCommandSend = cmd;
-        view.getRequests().appendText(commandToBeSend);
-        view.getRequests().appendText("\n");
+        if( null != worker ) {
+            worker.sendCommand(commandToBeSend);
+            view.getRequests().appendText(commandToBeSend);
+            view.getRequests().appendText("\n");
+        }
     }
 
 
     /**
      * Methode wird verwendet, um den Text des ToggleButtons entsprechend seines Zustandes zu setzen.
-     *
+     * Hier wird die Darstellung des Verbindungs-Buttons entsprechen dem Verbindungszustannd gesetzt.
+     * Bei Verbindungsende wird die Liste der bekannten Rassen gelehrt,
+     * um dem Benutzer nicht zu ermöglichen, eine andere als die dargestellte Rasse zu selektieren.
      * @param connected Status der Verbindung
      */
     private void updateConnectionToggleAppearance(boolean connected) {
         view.getToggle().setText(connected ? "disconnect" : "connect");
         view.getToggle().getStyleClass().removeAll("connection-online", "connection-offline");
         view.getToggle().getStyleClass().add(connected ? "connection-online" : "connection-offline");
+        if(!connected){
+            view.getBreedSelector().hide();
+            view.getBreedSelector().getSelectionModel().clearSelection();
+            view.getBreedSelector().setValue(null);
+            allBreeds.clear();
+            view.getBreedSearchField().clear();
+        }
     }
 
     /**
-     * nachh erfolgtem Verbindungsaufbau ird die Liste der Hunderssen automatisch angefordert.
+     * nach erfolgtem Verbindungsaufbau ird die Liste der Hunderassen automatisch angefordert.
      */
     @Override
     public void connectionEstablished() {
@@ -178,7 +188,7 @@ public class DogBreedMainController implements ConnectionEvents {
     }
 
     /**
-     * Bei Verbindugsende wird der Status des Verbindungsbuttons automatisch anngepasst.
+     * Bei Verbindungsende wird der Status des Verbindungsbuttons automatisch angepasst.
      */
     @Override
     public void connectionEnded() {
@@ -203,11 +213,13 @@ public class DogBreedMainController implements ConnectionEvents {
     @Override
     public void responseReceived(String response, String command) {
         Platform.runLater(() -> {
+            if (!view.getToggle().isSelected()) {
+                return;
+            }
             appendResponseLog(response, command);
             if ( command.startsWith(LIST_BREEDS)){
                 updateComboBox(response);
             }else if( command.startsWith(PRIMARY) ){
-                lastSelectedPrimaryInfo = response;
                 lastSelectedThumbPaths.clear();
                 page = 0;
                 view.getThumbnailPane().getChildren().clear();
@@ -291,18 +303,40 @@ public class DogBreedMainController implements ConnectionEvents {
 
 
     /**
-     * Parst den Pfad aus dem DobBreed repräsentierenden String und fordert die Rohwdaten des Bildes an.
-     * @param response String Repräsentation eines DogBreed Objektes
+     * Fordert die Rohwdaten des Bildes an, welches entweder eine StringRepresentation der Klasse DogBreed ist,
+     * oder ein Dateisystempfad.
+     * @param primaryDogBreedAsString String Repräsentation eines DogBreed Objektes, oder eines Dateisystempfades
      */
     private void requestPrimaryImage(String primaryDogBreedAsString) {
-        Pattern patter = Pattern.compile(REGEX_DOGBREED_PATH);
-        Matcher matcher = patter.matcher(primaryDogBreedAsString);
-        if (matcher.find()) {
-           String localPath = matcher.group(1);
-           sendCommand(IMAGE, localPath);
+        String filePath = extractFilePath(primaryDogBreedAsString);
+        if( null == filePath ){
+            try {
+                filePath = Path.of(primaryDogBreedAsString).toString();
+            }catch(InvalidPathException ignore){}
+        }
+        if( null != filePath ){
+           sendCommand(IMAGE, filePath);
         }
     }
 
+    /**
+     * Parst den Pfad aus dem DobBreed repräsentierenden String
+     * @param primaryInfo String Repräsentation eines DogBreed Objektes
+     * @return String des Pfades oder null
+     */
+    private String extractFilePath(String primaryInfo){
+        // primaryInfo ist meist ein DogBreed repräsentierenden String den wir erst einmal mit RegEx den Pfad entlocken müssen
+        // so sieht z.B. ein entsprechender String aus "DogBreed{breed='Saluki', image type=ORIGINAL_IMAGE, file path=C:\Users\alfa\Desktop\BreedImages\_dev\low-resolution\206-n000051-Saluki\n114866.jpg}"
+        // leider kennt Java keine Raw-String wie Python, sodass man eine Menge escapen muss
+        // String regex = "^DogBreed\\s*\\{.*file path=(.+)\\s*[,|\\}]$"; ist mittlerweile Attribut der Klasse
+    String result=null;
+        Pattern patter = Pattern.compile(REGEX_DOGBREED_PATH);
+        Matcher matcher = patter.matcher(primaryInfo);
+        if (matcher.find()) {
+            result = matcher.group(1);
+        }
+        return result;
+    }
     /** Die Antwort von "list breeds" enthält durch Semikolon getrennte Rassennamen. */
     private void updateComboBox(String response) {
         if (!response.isBlank()) {
@@ -321,24 +355,26 @@ public class DogBreedMainController implements ConnectionEvents {
      * @param primaryDogBreedAsString
      */
     private void drawPrimary(String primaryDogBreedAsString) {
-        if (!primaryDogBreedAsString.equals(this.lastSelectedPrimaryInfo)) {
-            throw new RuntimeException("missmatch in synchronizing primary DogBreed infomraiton");
+        String localPathStr = extractFilePath(primaryDogBreedAsString);
+        if (null == localPathStr ){
+            return;
         }
-        // hier bild laden und in die dafür vorgesehene Fläche zeichnen
-        // allerdings haben wir einen DogBreed repräsentierenden String den wir erst einmal mit RegEx den Pfad entlocken müssen
-        // so sieht z.B. ein entsprechender String aus "DogBreed{breed='Saluki', image type=ORIGINAL_IMAGE, file path=C:\Users\alfa\Desktop\BreedImages\_dev\low-resolution\206-n000051-Saluki\n114866.jpg}"
-        // leider kennt Java keine Raw-String wie Python, sodass man eine Menge escapen muss
-        //String regex = "^DogBreed\\s*\\{.*file path=(.+)\\s*[,|\\}]$";
-
-        Pattern patter = Pattern.compile(REGEX_DOGBREED_PATH);
-        Matcher matcher = patter.matcher(primaryDogBreedAsString);
-        if (matcher.find()) {
-            Path localPath = Path.of(matcher.group(1));
-            Image primaryImage = new Image(localPath.toUri().toString());
-            view.getMainImageView().setImage(primaryImage);
-        }
+        Path localPath = Path.of(localPathStr);
+        Image primaryImage = new Image(localPath.toUri().toString());
+        ImageView primaryView = view.getMainImageView();
+        primaryView.setUserData(localPath);
+        primaryView.setImage(primaryImage);
     }
 
+    /**
+     * Fügt ein thumbnail der dargestellten Liste von thumbnails hinzu.
+     * Das ImageView Objekt enthält das thumbnail dessen Pfad übergeben wurde.
+     * Jedes SceneNode Object kann zusätzliche Daten speichern über setUserData(...).
+     * Diese Funktion wird hier genutzt, um den Pfad des thumbnails das dargestellt werden wird zu speichern.
+     * Diese Information nutzt der MouseHandler der verwendet wird, um den Pfad zum Originalbild des thums zu rekonstruieren
+     * und es als Primärbild zu laden.
+     * @param thumbPathAsString
+     */
     private void insertThumbByPath(String thumbPathAsString) {
         // füge weiteres thumbnail hinzu
             Path localPath = Path.of(thumbPathAsString);
@@ -347,13 +383,36 @@ public class DogBreedMainController implements ConnectionEvents {
             imageView.setFitWidth(110);
             imageView.setFitHeight(90);
             imageView.setPreserveRatio(true);
+            imageView.setUserData(localPath);
+            imageView.setOnMouseClicked(this::onThumbnailClicked);
 
             view.getThumbnailPane().getChildren().add(imageView);
     }
 
     /**
+     * MouseHandler von Thumbnails.
+     * Er sorgt dafür, dass das Originalbild des geklickten thumbs in der Primary Ansicht angezeigt wird,
+     * indem der Pfad zu dem Originalbild aus dem Parent-Verzeichnis des aktuellen Primärbildes und dem
+     * Dateinamen des Thumbs aus den UserDate des ImageView Objektes rekonstruiert.
+     *
+     * @param mouseEvent Clicked event
+     */
+    private void onThumbnailClicked(MouseEvent mouseEvent) {
+        Path baseOfBreed = (Path) view.getMainImageView().getUserData();
+        if(null == baseOfBreed){
+            return;
+        }
+        baseOfBreed = baseOfBreed.getParent();
+        ImageView clicked = (ImageView) mouseEvent.getSource();
+        Path thumbPath = (Path) clicked.getUserData();
+        String fileName = thumbPath.getFileName().toString().replace("_thumb", "");
+        Path orgPath = baseOfBreed.resolve(fileName);
+        requestPrimaryImage(orgPath.toString());
+   }
+
+    /**
      * Die Thumbnail Pane soll maximal PAGE_SIZE Thumbnails darstellen.
-     * Da durchaus mehr als die konfigurierte Anzahl vorhenden sein können,
+     * Da durchaus mehr als die konfigurierte Anzahl vorhanden sein können,
      * wird eine Art "pagination" verwendet.
      * Durch die Buttons next / previous werden die nächste bzw. vorherigen x Thumbnails dargestellt.
      */

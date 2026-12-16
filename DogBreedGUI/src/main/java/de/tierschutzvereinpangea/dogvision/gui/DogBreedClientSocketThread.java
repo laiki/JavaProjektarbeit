@@ -87,7 +87,7 @@ public class DogBreedClientSocketThread extends Thread {
             System.err.println("connection lost");
 
         } catch (IOException except) {
-            System.err.println("connection error");
+            System.err.println("connection closed");
         } finally {
             Platform.runLater(() -> {
                 socket = null;
