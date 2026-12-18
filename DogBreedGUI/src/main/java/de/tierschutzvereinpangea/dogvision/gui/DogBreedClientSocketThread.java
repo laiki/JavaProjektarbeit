@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * Thread Klasse die für die Kommunikation über die Socket-Verbindung genutzt wird.
  * Über eine Queue empfängt dieser Thread die zu versendenden Kommandos.
- * Er implementiert auch einen heartbeat mechanismus um im 2 Sekundenkakt festzustellen, ob die Socketverbindung noch aktiv ist.
+ * Er implementiert auch einen heartbeat mechanismus um im 2 Sekundentakt festzustellen, ob die Socketverbindung noch aktiv ist.
  */
 public class DogBreedClientSocketThread extends Thread {
     private ConnectionEvents connectionEventListener;
